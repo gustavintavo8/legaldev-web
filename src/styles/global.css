@@ -59,6 +59,12 @@ button {
   border: none;
 }
 
+/* The no-JavaScript fallback in index.html. A class, not a style attribute: the CSP (vercel.json) blocks those. */
+.noscript {
+  padding: 24px;
+  font: 17px/1.5 system-ui, sans-serif;
+}
+
 ul,
 ol {
   list-style: none;
