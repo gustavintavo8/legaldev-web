@@ -142,7 +142,7 @@ export default function HowItWorks() {
                 personales (nombre, email, datos financieros) de los freelancers y sus clientes.
               </p>
               <p className={styles.check}>
-                {citas.verificadas} de {citas.total} citas encontradas literalmente en la ley. Las otras{' '}
+                {citas.verificadas} de {citas.total} citas comprobadas en el texto oficial. Las otras{' '}
                 {citas.total - citas.verificadas} se marcan como no comprobadas.
               </p>
             </div>

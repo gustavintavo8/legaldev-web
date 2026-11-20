@@ -18,8 +18,8 @@ it('muestra las normas detectadas como chips', () => {
 it('muestra la cifra de citas comprobadas', async () => {
   render(<Report state={ok()} />);
   await waitFor(() =>
-    expect(screen.getByText(/de 13 citas encontradas literalmente en la ley/)).toHaveTextContent(
-      '10 de 13 citas encontradas literalmente en la ley',
+    expect(screen.getByText(/de 13 citas comprobadas en el texto oficial/)).toHaveTextContent(
+      '10 de 13 citas comprobadas en el texto oficial',
     ),
   );
 });
@@ -104,7 +104,7 @@ it('sin citas no muestra «0 de 0»', () => {
 it('pluraliza con una sola cita y un solo fragmento', async () => {
   const data = { respuesta_completa: '## RGPD', normativas_detectadas: ['RGPD'], chunks_utilizados: 1, citas: { total: 1, verificadas: 1, no_verificadas: [] } };
   render(<Report state={ok(data)} />);
-  await waitFor(() => expect(screen.getByText(/de 1 cita encontrada literalmente en la ley$/)).toHaveTextContent('1 de 1 cita'));
+  await waitFor(() => expect(screen.getByText(/de 1 cita comprobada en el texto oficial$/)).toHaveTextContent('1 de 1 cita'));
   expect(screen.getByText(/^1 fragmento de la ley usado/)).toBeInTheDocument();
 });
 

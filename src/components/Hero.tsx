@@ -16,7 +16,7 @@ export default function Hero({ onExample }: { onExample: () => void }) {
         <h1 className={styles.headline}>Tu código, frente a la ley.</h1>
         <p className={styles.sub}>
           Describe tu proyecto y LegalDev te orienta sobre lo que te pide el RGPD, la AI Act o la LSSI, y subraya cada cita
-          que encuentra literal en el texto oficial.
+          que encuentra en el texto oficial.
         </p>
         <div className={styles.actions}>
           <button type="button" className={styles.primary} onClick={goToDemo}>

@@ -130,7 +130,7 @@ function Success({ data, ejemplo, arrival }: { data: RAGResponse; ejemplo: boole
           (citas.total > 0 ? (
             <p className={styles.figure}>
               <CountUp value={citas.verificadas} /> de {citas.total}{' '}
-              {citas.total === 1 ? 'cita encontrada' : 'citas encontradas'} literalmente en la ley
+              {citas.total === 1 ? 'cita comprobada' : 'citas comprobadas'} en el texto oficial
             </p>
           ) : (
             <p className={styles.figure}>Este informe no contiene citas literales</p>

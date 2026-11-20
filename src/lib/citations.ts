@@ -26,7 +26,7 @@ function quotedText(text: string): string | null {
   return text.slice(open + 1, close);
 }
 
-const NOTE = 'No encontrada literalmente en el texto oficial';
+const NOTE = 'No encontrada en el texto oficial recuperado';
 
 /**
  * Marks each report quote as verified or not. The API lists only the

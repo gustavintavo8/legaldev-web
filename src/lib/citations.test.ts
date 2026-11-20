@@ -55,7 +55,7 @@ it('marca todas si las no verificadas casan', () => {
   expect(b.dataset.cita).toBe('no-verificada');
   const note = b.nextElementSibling as HTMLElement;
   expect(note.className).toBe('cita-nota');
-  expect(note.textContent).toBe('No encontrada literalmente en el texto oficial');
+  expect(note.textContent).toBe('No encontrada en el texto oficial recuperado');
 });
 
 it('deja todo neutro si alguna no casa', () => {
