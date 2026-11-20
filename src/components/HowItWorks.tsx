@@ -6,7 +6,8 @@ import Reveal from './Reveal';
 
 // What the deterministic rules (legaldev/app/rag.py:115-218) do with the example input.
 const DESCARTADAS = [
-  ['ENS', 'solo aplica al sector público'],
+  // Applies to the public sector and to its private contractors (art. 2 RD 311/2022); the form asks about neither.
+  ['ENS', 'no se pregunta por el sector público'],
   ['Ley de Propiedad Intelectual', 'no publica contenido digital'],
   ['Guía de IA agéntica', 'la IA es generativa, no de agentes'],
 ];

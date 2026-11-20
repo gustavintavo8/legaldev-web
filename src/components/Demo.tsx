@@ -144,8 +144,8 @@ export default function Demo({ analysis, health }: Props) {
             </h2>
           </Reveal>
           <Reveal as="p" delay={0.07} className={styles.lead}>
-            Responde lo que sepas de tu proyecto. LegalDev cruza tus respuestas con 22 normas oficiales y te
-            devuelve qué tienes que implementar, con la frase exacta de la ley que lo exige.
+            Responde lo que sepas de tu proyecto. LegalDev cruza tus respuestas con 22 textos oficiales, entre normas y
+            guías, y te orienta sobre qué implementar, con citas que se comprueban en el texto oficial.
           </Reveal>
           <Reveal delay={0.14}>
             <button type="button" className={styles.exampleLink} onClick={loadExample}>

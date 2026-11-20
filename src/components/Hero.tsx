@@ -15,8 +15,8 @@ export default function Hero({ onExample }: { onExample: () => void }) {
       <div className={`wrap ${styles.copy}`}>
         <h1 className={styles.headline}>Tu código, frente a la ley.</h1>
         <p className={styles.sub}>
-          Describe tu proyecto y LegalDev te dice qué te exige el RGPD, la AI Act o la LSSI, subrayando la frase exacta del
-          texto oficial donde lo pone.
+          Describe tu proyecto y LegalDev te orienta sobre lo que te pide el RGPD, la AI Act o la LSSI, y subraya cada cita
+          que encuentra literal en el texto oficial.
         </p>
         <div className={styles.actions}>
           <button type="button" className={styles.primary} onClick={goToDemo}>

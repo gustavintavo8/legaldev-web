@@ -1,0 +1,33 @@
+import { render } from '@testing-library/react';
+import { afterEach, vi } from 'vitest';
+import indexHtml from '../index.html?raw';
+import App from './App';
+
+// C-25 of the legal review (10/10/2026): what the site says about itself must be
+// exact. The engine always excludes the ENS, the report orients rather than
+// dictating "exactly" what to implement, the index has 22 documents (not 16) and
+// llama-4-scout was retired on 17/07/2026.
+const INEXACTAS = [/exactamente/i, /te dice qu[eé]/i, /llama-4|scout/i, /\b16 (documentos|normas)\b/i];
+
+afterEach(() => vi.unstubAllGlobals());
+
+it('la descripción de la página no anuncia el ENS ni promete exactitud', () => {
+  const doc = new DOMParser().parseFromString(indexHtml, 'text/html');
+  const description = doc.querySelector('meta[name="description"]')?.getAttribute('content') ?? '';
+  expect(description).not.toMatch(/\bENS\b/);
+  expect(description).toContain('te orienta');
+  const noscript = doc.querySelector('noscript')?.textContent ?? '';
+  expect(noscript).toContain('22 textos oficiales');
+  for (const re of INEXACTAS) {
+    expect(description).not.toMatch(re);
+    expect(noscript).not.toMatch(re);
+  }
+});
+
+it('el texto visible no repite las afirmaciones inexactas', () => {
+  vi.stubGlobal('fetch', vi.fn(() => new Promise<Response>(() => {})));
+  render(<App />);
+  const text = document.body.textContent ?? '';
+  for (const re of INEXACTAS) expect(text).not.toMatch(re);
+  expect(text).not.toContain('solo aplica al sector público');
+});
