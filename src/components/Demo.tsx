@@ -320,13 +320,15 @@ export default function Demo({ analysis, health }: Props) {
             </div>
 
             {/* C-26 of the legal review: the hidden answers travel as facts. Keep in step with DEFAULT_VALUES
-                and buildPayload (lib/payload.ts); a test pins both. */}
+                and buildPayload (lib/payload.ts); a test pins both. monetizacion goes as null, and the server
+                writes it into the prompt as «ninguna» (legaldev app/rag.py, _build_user_message). */}
             <p id={`${id}-por-defecto`} className={styles.defaults}>
               <strong>Respuestas por defecto.</strong> Si no las cambias en «Más detalles», el formulario envía que el
               proyecto tiene usuarios registrados y que están en la UE, y que no tiene usuarios menores de edad, no
-              transfiere datos a terceros, no es de acceso público y no publica contenido digital. Si no marcas ningún
-              tipo de dato, envía «ninguno». El análisis toma estas respuestas como hechos de tu proyecto, así que el
-              informe puede dejar fuera lo que dependa de ellas.
+              transfiere datos a terceros, no es de acceso público y no publica contenido digital. Si dejas la
+              monetización en «Sin especificar», cuenta como «ninguna». Si no marcas ningún tipo de dato, envía
+              «ninguno». El análisis toma estas respuestas como hechos de tu proyecto, así que el informe puede dejar
+              fuera lo que dependa de ellas.
             </p>
 
             <button

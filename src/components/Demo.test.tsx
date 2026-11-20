@@ -173,6 +173,9 @@ describe('respuestas por defecto', () => {
     const note = screen.getByText(/Si no las cambias en «Más detalles»/);
     expect(note).toHaveTextContent('Respuestas por defecto.');
     expect(note).toHaveTextContent('envía «ninguno»');
+    // The form sends monetizacion: null, and the server writes it into the prompt
+    // as «Monetización: ninguna» (legaldev app/rag.py:571, _build_user_message).
+    expect(note).toHaveTextContent('Si dejas la monetización en «Sin especificar», cuenta como «ninguna»');
     expect(screen.getByRole('button', { name: 'Analizar proyecto' })).toHaveAccessibleDescription(
       /^Respuestas por defecto\./,
     );
@@ -190,6 +193,15 @@ describe('respuestas por defecto', () => {
       monetizacion: null,
     });
     expect(buildPayload(DEFAULT_VALUES).tipos_datos_personales).toEqual(['ninguno']);
+    expect(buildPayload(DEFAULT_VALUES).monetizacion).toBeNull();
+  });
+
+  it('la opción de monetización que nombra el aviso es la que viene elegida', async () => {
+    const user = userEvent.setup();
+    render(<Harness />);
+    await user.click(screen.getByRole('button', { name: 'Más detalles' }));
+    const select = screen.getByLabelText('Monetización') as HTMLSelectElement;
+    expect(select.selectedOptions[0]).toHaveTextContent('Sin especificar');
   });
 });
 
