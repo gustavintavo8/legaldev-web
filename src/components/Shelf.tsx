@@ -43,12 +43,12 @@ export default function Shelf() {
         <div className={styles.head}>
           <Reveal>
             <h2 id="normas-title" className="title">
-              Las 22 normas que lee
+              Los 22 textos que lee
             </h2>
           </Reveal>
           <Reveal as="p" delay={0.07} className={`lead ${styles.lead}`}>
             {TOTAL_FRAGMENTOS.toLocaleString('es-ES')} fragmentos de textos oficiales de EUR-Lex, el BOE, la AEPD y el CCII.
-            Cada lomo es una norma: cuanto más alto, más fragmentos aporta al índice. Elige una para ver cuándo entra en tu informe.
+            Cada lomo es un texto: cuanto más alto, más fragmentos aporta al índice. Elige uno para ver cuándo entra en tu informe.
           </Reveal>
         </div>
 

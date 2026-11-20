@@ -7,13 +7,15 @@ import App from './App';
 // exact. The engine always excludes the ENS, the report orients rather than
 // dictating "exactly" what to implement, the index has 22 documents (not 16) and
 // llama-4-scout was retired on 17/07/2026. The MCP server is in production since
-// 06/11/2026, so it is no longer something still to come.
+// 06/11/2026, so it is no longer something still to come. Seven of the 22 are AEPD
+// guides and one is the CCII code, so they are not "22 normas" (C-15).
 const INEXACTAS = [
   /exactamente/i,
   /te dice qu[eé]/i,
   /llama-4|scout/i,
   /\b16 (documentos|normas)\b/i,
   /demo prevista|pasará a ser un servidor MCP|Pronto, dentro/i,
+  /\b22 normas\b/i,
 ];
 
 afterEach(() => vi.unstubAllGlobals());
@@ -37,4 +39,5 @@ it('el texto visible no repite las afirmaciones inexactas', () => {
   const text = document.body.textContent ?? '';
   for (const re of INEXACTAS) expect(text).not.toMatch(re);
   expect(text).not.toContain('solo aplica al sector público');
+  expect(text).toContain('Los 22 textos que lee');
 });

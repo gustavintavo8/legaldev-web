@@ -44,7 +44,7 @@ export default function Footer() {
               <a href="#como-funciona">Cómo funciona</a>
             </li>
             <li>
-              <a href="#normas">Las 22 normas</a>
+              <a href="#normas">Los 22 textos</a>
             </li>
             <li>
               <a href="#demo">Probar</a>

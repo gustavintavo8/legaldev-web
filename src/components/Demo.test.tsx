@@ -159,7 +159,7 @@ it('muestra el mensaje de error de la API', async () => {
 describe('línea de estado', () => {
   it('online', () => {
     render(<Harness health={{ state: 'online', chunks: 13756 }} />);
-    expect(screen.getByRole('status')).toHaveTextContent('13.756 fragmentos de 22 normas');
+    expect(screen.getByRole('status')).toHaveTextContent('13.756 fragmentos de 22 textos');
   });
   it('despertando', () => {
     render(<Harness health={{ state: 'waking' }} />);

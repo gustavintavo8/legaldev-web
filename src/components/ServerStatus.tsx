@@ -12,7 +12,7 @@ export default function ServerStatus({ health, onExample }: Props) {
       <span className={styles.dot} aria-hidden="true" />
       <span>
         {health.state === 'online' &&
-          `Servidor activo · ${health.chunks.toLocaleString('es-ES')} fragmentos de 22 normas indexados. Un análisis tarda unos 20 s.`}
+          `Servidor activo · ${health.chunks.toLocaleString('es-ES')} fragmentos de 22 textos indexados. Un análisis tarda unos 20 s.`}
         {health.state === 'waking' && 'El servidor está arrancando: la primera consulta puede tardar 40–60 s.'}
         {health.state === 'checking' &&
           'Comprobando el servidor… La primera consulta puede tardar 40–60 s si estaba inactivo.'}

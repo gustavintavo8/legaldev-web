@@ -8,9 +8,9 @@ const ens = NORMAS.find((n) => n.corto === 'ENS')!;
 // The accessible name starts with the visible label (WCAG 2.5.3 label in name).
 const nameOf = (n: Norma) => `${n.corto}: ${n.nombre}, ${n.fragmentos} fragmentos`;
 
-it('tiene título y un lomo por norma', () => {
+it('tiene título y un lomo por texto', () => {
   render(<Shelf />);
-  expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Las 22 normas que lee');
+  expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Los 22 textos que lee');
   const spines = screen.getAllByRole('button', { name: /fragmentos$/ });
   expect(spines).toHaveLength(22);
   expect(spines[0]).toHaveAccessibleName(nameOf(NORMAS[0]));

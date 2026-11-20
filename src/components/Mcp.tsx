@@ -12,7 +12,7 @@ const TOOLS = [
   },
   {
     name: 'listar_normativas',
-    does: 'Lista las 22 normas del índice y la versión del corpus.',
+    does: 'Lista los 22 textos del índice y la versión del corpus.',
     input: 'nada',
     output: ['normativas', 'corpus_version'],
   },

@@ -20,7 +20,7 @@ const GARANTIZADAS = [
 
 // legaldev/app/config.py defaults, and the example's real total.
 const EMBUDO: [string, string][] = [
-  ['13.756', 'fragmentos indexados de las 22 normas'],
+  ['13.756', 'fragmentos indexados de los 22 textos'],
   ['100', 'candidatos más parecidos a tu proyecto'],
   ['25', 'como máximo, los que superan una similitud de 0,40'],
   ['12', 'tras reordenarlos con un cross-encoder, con 4 por norma como mucho'],
