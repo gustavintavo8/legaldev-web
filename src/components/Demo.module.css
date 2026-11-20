@@ -226,10 +226,16 @@ select.control {
   text-underline-offset: 3px;
 }
 
-.privacy {
+.privacy,
+.defaults {
   font-size: var(--step-small);
   color: var(--ink-soft);
   max-width: 70ch;
+}
+
+.defaults strong {
+  font-weight: 500;
+  color: var(--ink);
 }
 
 .privacy a {

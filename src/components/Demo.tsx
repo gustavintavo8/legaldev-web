@@ -319,15 +319,31 @@ export default function Demo({ analysis, health }: Props) {
               </AnimatePresence>
             </div>
 
-            <button type="submit" className={styles.submit} disabled={loading} aria-busy={loading}>
+            {/* C-26 of the legal review: the hidden answers travel as facts. Keep in step with DEFAULT_VALUES
+                and buildPayload (lib/payload.ts); a test pins both. */}
+            <p id={`${id}-por-defecto`} className={styles.defaults}>
+              <strong>Respuestas por defecto.</strong> Si no las cambias en «Más detalles», el formulario envía que el
+              proyecto tiene usuarios registrados y que están en la UE, y que no tiene usuarios menores de edad, no
+              transfiere datos a terceros, no es de acceso público y no publica contenido digital. Si no marcas ningún
+              tipo de dato, envía «ninguno». El análisis toma estas respuestas como hechos de tu proyecto, así que el
+              informe puede dejar fuera lo que dependa de ellas.
+            </p>
+
+            <button
+              type="submit"
+              className={styles.submit}
+              disabled={loading}
+              aria-busy={loading}
+              aria-describedby={`${id}-por-defecto`}
+            >
               Analizar proyecto
             </button>
 
             <ServerStatus health={health} onExample={loadExample} />
 
             <p className={styles.privacy}>
-              Tu descripción se envía al proveedor del modelo (Groq, EE. UU.) para generar el informe. No escribas datos
-              personales. <a href="#privacidad">Información de privacidad</a>
+              Tus respuestas, incluida la descripción, se envían al proveedor del modelo (Groq, EE. UU.) para generar el
+              informe. No escribas datos personales. <a href="#privacidad">Información de privacidad</a>
             </p>
           </form>
         </Reveal>

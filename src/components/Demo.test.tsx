@@ -164,3 +164,36 @@ it('muestra el aviso de privacidad de primera capa', () => {
   expect(screen.getByText(/No escribas datos personales/)).toBeInTheDocument();
   expect(screen.getByRole('link', { name: 'Información de privacidad' })).toHaveAttribute('href', '#privacidad');
 });
+
+// C-26 of the legal review: the answers hidden under «Más detalles» and the
+// «ninguno» sent when no data type is ticked reach the model as facts.
+describe('respuestas por defecto', () => {
+  it('se avisan junto al botón, que las lleva como descripción', () => {
+    render(<Harness />);
+    const note = screen.getByText(/Si no las cambias en «Más detalles»/);
+    expect(note).toHaveTextContent('Respuestas por defecto.');
+    expect(note).toHaveTextContent('envía «ninguno»');
+    expect(screen.getByRole('button', { name: 'Analizar proyecto' })).toHaveAccessibleDescription(
+      /^Respuestas por defecto\./,
+    );
+  });
+
+  it('el aviso describe lo que de verdad se envía sin abrir «Más detalles»', () => {
+    // If this fails, the defaults changed: update the note in Demo.tsx too.
+    expect(DEFAULT_VALUES).toMatchObject({
+      tiene_usuarios_registrados: true,
+      usuarios_ue: true,
+      usuarios_menores: false,
+      transferencia_datos_terceros: false,
+      acceso_publico: false,
+      contenido_digital: false,
+      monetizacion: null,
+    });
+    expect(buildPayload(DEFAULT_VALUES).tipos_datos_personales).toEqual(['ninguno']);
+  });
+});
+
+it('la primera capa dice que a Groq va todo el cuestionario, no solo la descripción', () => {
+  render(<Harness />);
+  expect(screen.getByText(/^Tus respuestas, incluida la descripción, se envían al proveedor del modelo/)).toBeInTheDocument();
+});
