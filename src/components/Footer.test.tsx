@@ -5,12 +5,23 @@ import Mcp from './Mcp';
 import PrivacyNotice from './PrivacyNotice';
 
 describe('MCP', () => {
-  it('presenta las tres herramientas como algo en desarrollo', () => {
+  // The server is in production since 06/11/2026 (legaldev docs/mcp/README.md).
+  it('presenta las tres herramientas como algo disponible', () => {
     render(<Mcp />);
-    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Pronto, dentro de tu editor.');
+    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Dentro de tu editor.');
     for (const t of ['analizar_proyecto', 'listar_normativas', 'consultar_obligaciones'])
       expect(screen.getAllByText(new RegExp(t)).length).toBeGreaterThan(0);
-    expect(screen.getByText('En desarrollo · demo prevista para diciembre de 2026')).toBeInTheDocument();
+    expect(screen.getByText('Disponible desde noviembre de 2026')).toBeInTheDocument();
+    expect(screen.getByText(/^LegalDev también es un servidor MCP\./)).toBeInTheDocument();
+  });
+
+  it('explica cómo pedir la clave de /mcp: con una issue en el repositorio', () => {
+    render(<Mcp />);
+    expect(screen.getByText(/hace falta una clave/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'abriendo una issue en el repositorio' })).toHaveAttribute(
+      'href',
+      `${REPO}/issues`,
+    );
   });
 
   it('presenta cada herramienta con qué hace, sin un bloque de código que se desplace', () => {

@@ -1,3 +1,4 @@
+import { REPO } from '../data/site';
 import styles from './Mcp.module.css';
 import Reveal from './Reveal';
 
@@ -30,15 +31,21 @@ export default function Mcp() {
         <div className={styles.copy}>
           <Reveal>
             <h2 id="mcp-title" className="title">
-              Pronto, dentro de tu editor.
+              Dentro de tu editor.
             </h2>
           </Reveal>
           <Reveal as="p" delay={0.07} className="lead">
-            LegalDev pasará a ser un servidor MCP. Tu asistente de código podrá usar estas tres herramientas sin salir del
-            IDE y recibir el mismo informe con sus citas comprobadas.
+            LegalDev también es un servidor MCP. Tu asistente de código puede usar estas tres herramientas sin salir del
+            IDE y recibe el mismo informe con sus citas comprobadas.
           </Reveal>
+          {/* In production on the Space since 06/11/2026 (legaldev docs/mcp/README.md, «Estado»). /mcp needs
+              a key of its own (MCP_API_KEYS); the author decided it is asked for through an issue. */}
           <Reveal as="p" delay={0.14} className={styles.status}>
-            En desarrollo · demo prevista para diciembre de 2026
+            Disponible desde noviembre de 2026
+          </Reveal>
+          <Reveal as="p" delay={0.21} className={styles.access}>
+            Para conectarte al servidor publicado hace falta una clave: pídela{' '}
+            <a href={`${REPO}/issues`}>abriendo una issue en el repositorio</a>.
           </Reveal>
         </div>
 

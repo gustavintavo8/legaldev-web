@@ -6,8 +6,15 @@ import App from './App';
 // C-25 of the legal review (10/10/2026): what the site says about itself must be
 // exact. The engine always excludes the ENS, the report orients rather than
 // dictating "exactly" what to implement, the index has 22 documents (not 16) and
-// llama-4-scout was retired on 17/07/2026.
-const INEXACTAS = [/exactamente/i, /te dice qu[eé]/i, /llama-4|scout/i, /\b16 (documentos|normas)\b/i];
+// llama-4-scout was retired on 17/07/2026. The MCP server is in production since
+// 06/11/2026, so it is no longer something still to come.
+const INEXACTAS = [
+  /exactamente/i,
+  /te dice qu[eé]/i,
+  /llama-4|scout/i,
+  /\b16 (documentos|normas)\b/i,
+  /demo prevista|pasará a ser un servidor MCP|Pronto, dentro/i,
+];
 
 afterEach(() => vi.unstubAllGlobals());
 

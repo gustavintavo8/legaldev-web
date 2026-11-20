@@ -28,6 +28,17 @@
   font-weight: 500;
 }
 
+.access {
+  max-width: 44ch;
+  font-size: var(--step-small);
+  color: #b9b9b2;
+}
+
+.access a {
+  color: var(--paper);
+  text-underline-offset: 3px;
+}
+
 /* The tools sit on the field itself, as type: no box, no scrolling code panel. */
 .tools {
   grid-column: 7 / span 6;
