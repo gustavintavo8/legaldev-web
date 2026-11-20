@@ -52,11 +52,23 @@ it('tipo de IA solo aparece con usa_ia', async () => {
 it('incluye los valores nuevos del enum', async () => {
   const user = userEvent.setup();
   render(<Harness />);
-  expect(screen.getByLabelText('biométricos')).toBeInTheDocument();
+  // C-36: art. 9.1 RGPD only makes biometric data special when they identify a person.
+  expect(screen.getByLabelText('biométricos para identificar a una persona')).toBeInTheDocument();
   await user.click(screen.getByLabelText('¿Usa inteligencia artificial?'));
   const tipo = screen.getByLabelText('Tipo de IA');
   expect(within(tipo).getByRole('option', { name: 'Visión' })).toBeInTheDocument();
   expect(within(tipo).getByRole('option', { name: 'Otro' })).toBeInTheDocument();
+});
+
+it('la etiqueta larga de biométricos sigue enviando el valor del enum', async () => {
+  const user = userEvent.setup();
+  const fetchMock = pendingFetch();
+  render(<Harness />);
+  await user.type(screen.getByLabelText('Descripción breve'), 'Control de acceso por huella');
+  await user.click(screen.getByLabelText('biométricos para identificar a una persona'));
+  await user.click(screen.getByRole('button', { name: 'Analizar proyecto' }));
+  const body = JSON.parse(fetchMock.mock.calls[0][1]!.body as string);
+  expect(body.tipos_datos_personales).toEqual(['biometricos']);
 });
 
 it('sin tocar nada envía el payload actual', async () => {

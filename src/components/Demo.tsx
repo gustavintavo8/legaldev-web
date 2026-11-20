@@ -25,7 +25,8 @@ const DATOS: [DatoPersonal, string][] = [
   ['ubicacion', 'ubicación'],
   ['salud', 'salud'],
   ['financieros', 'financieros'],
-  ['biometricos', 'biométricos'],
+  // Art. 9.1 RGPD: biometric data are special only when processed to identify a person (C-36).
+  ['biometricos', 'biométricos para identificar a una persona'],
   ['ninguno', 'ninguno'],
 ];
 
