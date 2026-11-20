@@ -5,7 +5,7 @@ it('tiene título y las tres frases del recorrido', () => {
   render(<HowItWorks />);
   expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Cómo llega a cada obligación');
   expect(screen.getByText('Primero, respondes al cuestionario.')).toBeInTheDocument();
-  expect(screen.getByText('Después, busca en 13.756 fragmentos de la ley.')).toBeInTheDocument();
+  expect(screen.getByText('Después, busca en 13.756 fragmentos de los textos oficiales.')).toBeInTheDocument();
   expect(screen.getByText('Por último, el modelo redacta y se comprueba cada cita.')).toBeInTheDocument();
 });
 

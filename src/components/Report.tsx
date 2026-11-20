@@ -146,13 +146,13 @@ function Success({ data, ejemplo, arrival }: { data: RAGResponse; ejemplo: boole
 
         <p className={styles.meta}>
           {data.chunks_utilizados}{' '}
-          {data.chunks_utilizados === 1 ? 'fragmento de la ley usado' : 'fragmentos de la ley usados'}
+          {data.chunks_utilizados === 1 ? 'fragmento de texto oficial usado' : 'fragmentos de texto oficial usados'}
           {corpus && <> · corpus {corpus}</>}
         </p>
 
         {model && (
           <p className={styles.aiNotice}>
-            Este informe lo ha redactado un modelo de lenguaje ({model}) a partir de fragmentos de la ley recuperados por
+            Este informe lo ha redactado un modelo de lenguaje ({model}) a partir de fragmentos de textos oficiales recuperados por
             LegalDev. Las citas se comprueban de forma automática; la interpretación, no.
           </p>
         )}

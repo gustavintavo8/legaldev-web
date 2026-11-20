@@ -105,7 +105,7 @@ it('pluraliza con una sola cita y un solo fragmento', async () => {
   const data = { respuesta_completa: '## RGPD', normativas_detectadas: ['RGPD'], chunks_utilizados: 1, citas: { total: 1, verificadas: 1, no_verificadas: [] } };
   render(<Report state={ok(data)} />);
   await waitFor(() => expect(screen.getByText(/de 1 cita comprobada en el texto oficial$/)).toHaveTextContent('1 de 1 cita'));
-  expect(screen.getByText(/^1 fragmento de la ley usado/)).toBeInTheDocument();
+  expect(screen.getByText(/^1 fragmento de texto oficial usado/)).toBeInTheDocument();
 });
 
 it('avisa si el informe llega sin texto', () => {

@@ -92,7 +92,7 @@ export default function HowItWorks() {
         <div className={styles.exchange}>
           <div className={styles.call}>
             <Reveal as="p" className={styles.step}>
-              Después, busca en 13.756 fragmentos de la ley.
+              Después, busca en 13.756 fragmentos de los textos oficiales.
             </Reveal>
             <Reveal delay={0.07}>
               <p className={styles.quoteIn}>«{EJEMPLO.entrada.descripcion_breve}»</p>
