@@ -2,9 +2,14 @@ import type { CitationStats } from './types';
 
 // Same rules as legaldev/app/citations.py (_STRIP_RE + normalize): ignore case,
 // quotes, dashes, soft hyphens, "|", whitespace and invisible characters, which
-// the PDF extraction scatters inside words ("per files"), and the Unicode
-// hyphens (U+2010-U+2012, U+2212, U+2043) the model writes where the PDF has "-".
-const STRIP_RE = /[\s"“”«»'‘’\-‐‑‒−⁃–—­|​‌‍⁠﻿]+/gu;
+// the PDF extraction scatters inside words ("per files"), the Unicode hyphens
+// (U+2010-U+2012, U+2212, U+2043) the model writes where the PDF has "-", and
+// the backslash. The server escapes «<», «[», «@», «://», «//», «www.» and the
+// «&» of a reference in the model's text (app/sanitize.py, RNF-20), so the
+// unverified quotes it lists carry those backslashes, while the page shows the
+// text without them. Keeping them, one such quote matched no blockquote and the
+// whole report stayed unmarked.
+const STRIP_RE = /[\s"“”«»'‘’\-‐‑‒−⁃–—­|​‌‍⁠﻿\\]+/gu;
 
 export function normalize(text: string): string {
   return text.normalize('NFKC').replace(STRIP_RE, '').toLocaleLowerCase('es');

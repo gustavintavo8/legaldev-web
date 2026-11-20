@@ -1,4 +1,5 @@
 import { markCitations, normalize, stripDisclaimerQuotes, stripLeadingEmoji } from './citations';
+import { renderMarkdown } from './markdown';
 
 const A = 'ser utilizadas para elaborar per files de las personas físicas e identificarlas.';
 const B =
@@ -25,6 +26,24 @@ it('ignora los guiones Unicode que escribe el modelo, como el backend', () => {
   for (const c of [0x2010, 0x2011, 0x2012, 0x2212]) {
     expect(normalize(`permi${String.fromCharCode(c)} ten`)).toBe(normalize('permi- ten'));
   }
+});
+
+it('quita las barras invertidas del saneado, como el backend', () => {
+  expect(normalize('R\\&D, \\[...\\] y https\\:/\\/www\\.boe.es')).toBe(normalize('R&D, [...] y https://www.boe.es'));
+});
+
+it('marca las citas aunque la no verificada lleve los escapes del saneado', () => {
+  // As the API sends it: the report and the unverified entry carry the escapes of
+  // legaldev/app/sanitize.py; marked drops them when it renders the report.
+  const D = 'el responsable \\[...\\] informará en https\\:/\\/www\\.aepd.es de R\\&D y del correo a\\@b.es';
+  const div = document.createElement('div');
+  div.innerHTML = renderMarkdown([A, D].map((q, i) => `> "${q}" — Norma ${i}, p. ${i + 1}`).join('\n\n'));
+  document.body.appendChild(div);
+  expect(div.textContent).not.toContain('\\');
+  expect(markCitations(div, citas([D], 2))).toBe('marked');
+  const [a, d] = Array.from(div.querySelectorAll('blockquote'));
+  expect(a.dataset.cita).toBe('verificada');
+  expect(d.dataset.cita).toBe('no-verificada');
 });
 
 it('marca todas si las no verificadas casan', () => {
