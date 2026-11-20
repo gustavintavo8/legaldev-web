@@ -38,6 +38,18 @@ it('muestra el disclaimer sin emoji', () => {
   expect(disclaimer.textContent).not.toContain('⚠'); // taste-skill-ignore: asserts the emoji is stripped
 });
 
+it('pone el aviso de no asesoramiento encima del informe, una sola vez (C-03)', () => {
+  const aviso = EJEMPLO.respuesta.disclaimer!;
+  // The API opens and closes the report with the notice; the page keeps one copy.
+  const data = { ...EJEMPLO.respuesta, respuesta_completa: `> ${aviso}\n\n${EJEMPLO.respuesta.respuesta_completa}\n\n> ${aviso}` };
+  const { container } = render(<Report state={ok(data)} />);
+  const note = screen.getByRole('note');
+  expect(note).toHaveTextContent(/^Aviso\s*Esta información es orientativa y no constituye asesoramiento legal/);
+  expect(screen.getAllByText(/no constituye asesoramiento legal/)).toHaveLength(1);
+  const firstOfReport = container.querySelector('article > div > div:not([role="note"]) > *')!;
+  expect(note.compareDocumentPosition(firstOfReport) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+});
+
 it('marca las 10 citas comprobadas del informe real', () => {
   const { container } = render(<Report state={ok()} />);
   expect(container.querySelectorAll('blockquote[data-cita="verificada"]')).toHaveLength(10);

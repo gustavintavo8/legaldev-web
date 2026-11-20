@@ -159,12 +159,18 @@ function Success({ data, ejemplo, arrival }: { data: RAGResponse; ejemplo: boole
       </header>
 
       <div className={styles.content}>
+        {/* C-03 of the legal review: the not-legal-advice notice goes above the report, once. */}
+        {disclaimer && (
+          <div role="note" className={styles.disclaimer}>
+            <p className={styles.disclaimerLabel}>Aviso</p>
+            <p>{stripLeadingEmoji(disclaimer)}</p>
+          </div>
+        )}
         {data.respuesta_completa.trim() ? (
           <Body markdown={stripDisclaimerQuotes(data.respuesta_completa, disclaimer)} citas={citas} />
         ) : (
           <p className={styles.emptyBody}>El servidor no ha devuelto el texto del informe.</p>
         )}
-        {disclaimer && <p className={styles.disclaimer}>{stripLeadingEmoji(disclaimer)}</p>}
       </div>
     </article>
   );

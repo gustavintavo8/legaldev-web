@@ -347,12 +347,19 @@
   color: var(--error);
 }
 
+/* Above the report: a plain block, set in the interface face so it never reads as a quote. */
 .disclaimer {
-  margin-top: 40px;
-  padding-top: 20px;
+  max-width: 72ch;
+  margin-bottom: clamp(24px, 3vw, 36px);
+  padding: 14px 18px;
+  background: var(--paper-2);
   font-size: var(--step-small);
   color: var(--ink-soft);
-  max-width: 72ch;
+}
+
+.disclaimerLabel {
+  font-weight: 500;
+  color: var(--ink);
 }
 
 @media (max-width: 1023px) {
