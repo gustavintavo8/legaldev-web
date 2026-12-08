@@ -7,6 +7,8 @@ import styles from './Footer.module.css';
 // MCP keys: legaldev app/mcp_guard.py (per-key counters in the process memory,
 // under a digest of the key, which identifies nobody) and the user manual
 // (31-manual-usuario.tex: the key is asked for in an issue and sent privately).
+// The issue is public and outlives the key: revoking it deletes nothing on
+// GitHub, so what the author keeps and what stays published are told apart.
 // Portability is offered only «cuando proceda»: with legitimate interest as the
 // basis it does not apply (art. 20.1.a RGPD).
 export default function PrivacyNotice({ email = CONTACT_EMAIL }: { email?: string | null }) {
@@ -56,8 +58,11 @@ export default function PrivacyNotice({ email = CONTACT_EMAIL }: { email?: strin
         <dt>Claves del servidor MCP</dt>
         <dd>
           Si pides una clave, el responsable trata tu usuario de GitHub o el dato de contacto con el que la pides y la
-          clave que te asigna, para dártela, aplicar el tope diario de análisis por clave y poder revocarla. Los
-          conserva hasta que se revoque la clave. El contador diario de cada clave está solo en la memoria del servidor
+          clave que te asigna, para dártela, aplicar el tope diario de análisis por clave y poder revocarla. Conserva
+          la relación entre la clave y quien la pidió hasta que se revoque la clave. Si la pides en una issue, tu
+          usuario de GitHub y lo que escribas quedan publicados en GitHub (GitHub, Inc., EE. UU.) y siguen ahí aunque
+          se revoque la clave, hasta que se borre la issue; puedes pedir al responsable que la borre a través del
+          contacto. El contador diario de cada clave está solo en la memoria del servidor
           y desaparece al reiniciarlo. Los análisis que pidas por MCP siguen el mismo camino que los de la web: el
           cuestionario se envía a Groq y la petición pasa por Hugging Face, en las condiciones del punto «Encargados
           del tratamiento».

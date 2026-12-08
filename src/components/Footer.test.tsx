@@ -122,7 +122,7 @@ describe('privacidad', () => {
       'la clave que te asigna',
       'aplicar el tope diario de análisis por clave',
       'poder revocarla',
-      'hasta que se revoque la clave',
+      'Conserva la relación entre la clave y quien la pidió hasta que se revoque la clave',
       'solo en la memoria del servidor',
       'se envía a Groq',
       'Hugging Face',
@@ -132,6 +132,21 @@ describe('privacidad', () => {
     expect(dd).not.toHaveTextContent(/SHA-256/);
     expect(screen.getByText('Finalidad').nextElementSibling).toHaveTextContent('por clave en el servidor MCP');
     expect(screen.getByText('Datos').nextElementSibling).toHaveTextContent('«Claves del servidor MCP»');
+  });
+
+  // Review of the branch (R4): revoking the key does not take the public issue
+  // down, so «hasta que se revoque la clave» is said only of what the author keeps.
+  it('dice que la issue con la que se pide la clave sigue publicada en GitHub aunque se revoque', () => {
+    render(<PrivacyNotice />);
+    const dd = screen.getByText('Claves del servidor MCP').nextElementSibling!;
+    for (const t of [
+      'Si la pides en una issue, tu usuario de GitHub y lo que escribas quedan publicados en GitHub (GitHub, Inc., EE. UU.)',
+      'siguen ahí aunque se revoque la clave, hasta que se borre la issue',
+      'puedes pedir al responsable que la borre a través del contacto',
+    ])
+      expect(dd).toHaveTextContent(t);
+    expect(dd.textContent!.match(/hasta que se revoque la clave/g)).toHaveLength(1);
+    expect(dd).not.toHaveTextContent('Los conserva hasta que se revoque la clave');
   });
 
   it('dice que la comprobación del estado del servidor se repite', () => {
