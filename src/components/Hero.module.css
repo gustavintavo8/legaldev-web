@@ -87,7 +87,7 @@
 }
 
 /* Signature move, once at load, in CSS so it stays smooth while the page loads:
-   field 0–0.7 s, sheet from 0.25 s, highlight from 0.75 s, note at 1.35 s. */
+   field 0–0.7 s, sheet from 0.25 s, highlight from 0.75 s, note at 1.55 s. */
 @keyframes shutter {
   from {
     clip-path: inset(0 100% 0 0);
@@ -139,7 +139,9 @@
   font-size: var(--step-body);
   line-height: 1.5;
   color: var(--ink-soft);
-  /* The stage crops the page anyway; clipping only vertically keeps the margin note visible. */
+  /* The stage crops the page anyway; clipping only vertically keeps the margin note visible.
+     The excerpt is short, so the paper is given the height: it runs off the bottom of the stage. */
+  min-height: 130svh;
   max-height: 130svh;
   overflow: visible clip;
 }
@@ -168,23 +170,23 @@
   font-size: inherit;
 }
 
+/* «[…]»: the page has text above the cited paragraph that the sheet leaves out. */
+.omitted {
+  color: var(--ink-soft);
+}
+
 .recital {
-  display: grid;
-  grid-template-columns: 44px 1fr;
   text-align: justify;
   hyphens: auto;
 }
 
-.recital + .recital {
+.recital + .recital,
+.anchor + .recital {
   margin-top: 10px;
 }
 
 .recital[data-cited] {
   color: var(--ink);
-}
-
-.recitalNum {
-  text-align: left;
 }
 
 .mark {
@@ -205,7 +207,8 @@
   z-index: -1;
   background: var(--hl);
   animation: ink 160ms linear both;
-  animation-delay: calc(750ms + var(--i) * 45ms);
+  /* 38 words: the whole sentence is drawn in under a second, as the note comes in. */
+  animation-delay: calc(750ms + var(--i) * 20ms);
 }
 
 .anchor {
@@ -215,10 +218,10 @@
 
 .note {
   position: absolute;
-  /* Right under recital 30, overlapping the sheet's right edge. */
+  /* Right under the cited paragraph, overlapping the sheet's right edge. */
   top: 12px;
   right: -96px;
-  width: 270px;
+  width: 310px;
   z-index: 1;
   padding: 18px 20px;
   background: var(--ink);
@@ -228,7 +231,7 @@
   line-height: 1.45;
   text-align: left;
   hyphens: manual;
-  animation: rise 400ms var(--ease-out) 1350ms both;
+  animation: rise 400ms var(--ease-out) 1550ms both;
 }
 
 /* Reduced motion: everything is already in place. */
@@ -254,6 +257,11 @@
 .noteTitle {
   font-weight: 500;
   color: var(--hl);
+}
+
+.note .noteSource {
+  margin-top: 10px;
+  color: #b9b9b2;
 }
 
 /* Tablet and phone: copy first, then the stage at full width; the sheet keeps a
@@ -292,6 +300,7 @@
   /* The stage crops the page; the element itself stops there too. */
   .sheet {
     width: 600px;
+    min-height: 100%;
     max-height: 100%;
     overflow: hidden;
   }
@@ -330,21 +339,24 @@
     padding: 18px 18px 28px;
   }
 
-  .recital {
-    grid-template-columns: 36px 1fr;
-  }
-
   .sheetHead {
     flex-wrap: wrap;
     gap: 2px 12px;
     white-space: nowrap;
   }
 
+  /* Room for the cited sentence and the note under it down to 320 px wide. */
   .stage {
-    height: 560px;
+    height: 600px;
   }
 
   .note {
     margin-left: 0;
+  }
+
+  /* The cited sentence takes most of the stage here: the note keeps what the
+     report reads in it and leaves the steps to the example report. */
+  .note ul {
+    display: none;
   }
 }

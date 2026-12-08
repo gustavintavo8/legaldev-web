@@ -1,7 +1,8 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { vi } from 'vitest';
-import { FRASE_CITADA } from '../data/rgpd';
+import { EJEMPLO, OBLIGACION_PORTADA } from '../data/example';
+import { FRASE_CITADA } from '../data/guia-cookies';
 import { REPO } from '../data/site';
 import Hero from './Hero';
 import Nav from './Nav';
@@ -11,20 +12,44 @@ it('el titular dice qué es', () => {
   expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Tu código, frente a la ley.');
 });
 
-it('la hoja es la página L 119/6 con los considerandos 30 a 33', () => {
-  render(<Hero onExample={() => {}} />);
-  expect(screen.getByText('L 119/6')).toBeInTheDocument();
-  for (const n of [30, 31, 32, 33]) expect(screen.getByText(`(${n})`)).toBeInTheDocument();
-});
-
-it('subraya la frase citada', () => {
+it('la hoja es la página 22 de la guía de cookies de la AEPD', () => {
   const { container } = render(<Hero onExample={() => {}} />);
-  expect(container.querySelector('mark')?.textContent).toBe(FRASE_CITADA);
+  const head = container.querySelector('[data-ui] > div')!;
+  expect(head).toHaveTextContent(/^22\s*AEPD\s*Guía de cookies\s*Obligaciones$/);
+  // The page has more text above: the sheet shows its last two paragraphs and marks the omission.
+  const [citado, ultimo, ...resto] = Array.from(container.querySelectorAll('[data-ui] > p'));
+  expect(resto).toHaveLength(0);
+  expect(citado).toHaveAttribute('data-cited');
+  expect(citado).toHaveTextContent(/^\[…\]\s*Se omite el texto anterior de la página\.\s*A fin de mantener/);
+  expect(citado.querySelector('[aria-hidden="true"]')).toHaveTextContent('[…]');
+  expect(ultimo).toHaveTextContent(/^En estos supuestos también será posible .* \(tarjetas de fidelización, por ejemplo\)\.$/);
 });
 
-it('anota la cita al margen', () => {
-  render(<Hero onExample={() => {}} />);
-  expect(screen.getByText('Cita comprobada · RGPD, p. 6')).toBeInTheDocument();
+it('subraya la frase citada, un párrafo entero de la página', () => {
+  const { container } = render(<Hero onExample={() => {}} />);
+  const mark = container.querySelector('mark')!;
+  expect(mark.textContent).toBe(FRASE_CITADA);
+  expect(mark.closest('p')).toHaveAttribute('data-cited');
+  expect(container.querySelectorAll('mark')).toHaveLength(1);
+});
+
+it('anota al margen una obligación del informe de ejemplo, con las palabras del informe', () => {
+  const { container } = render(<Hero onExample={() => {}} />);
+  const note = container.querySelector('aside')!;
+  expect(note).toHaveTextContent('Cita comprobada · Guía sobre uso de cookies - AEPD, p. 22');
+  expect(note).toHaveTextContent('Del informe de ejemplo.');
+  // Every line of the note is in the report as it is, so the cover promises nothing the example doesn't show.
+  const informe = EJEMPLO.respuesta.respuesta_completa;
+  expect(informe).toContain(`— ${OBLIGACION_PORTADA.fuente}`);
+  const lineas = [note.querySelector('p:nth-of-type(2)')!, ...note.querySelectorAll('li')].map((el) => el.textContent!);
+  expect(lineas).toHaveLength(3);
+  for (const linea of lineas) expect(informe).toContain(linea);
+});
+
+// Review of 21/11/2026, W1: that obligation is rated as over-applied in table A.1 of the Anexos.
+it('no presenta como modelo la obligación del considerando 30', () => {
+  const { container } = render(<Hero onExample={() => {}} />);
+  expect(container.textContent).not.toMatch(/[SsPp]eudonimiza|perfilado|perfiles|RGPD, p\. 6/);
 });
 
 it('«Analizar mi proyecto» lleva al formulario', async () => {

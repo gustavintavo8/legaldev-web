@@ -107,6 +107,33 @@ it('etiqueta el informe de ejemplo', () => {
   expect(screen.getByText(EJEMPLO.etiqueta)).toBeInTheDocument();
 });
 
+// Review of 21/11/2026, W1 and W9. No counts of the author's review here or in the note: it is provisional.
+it('bajo la etiqueta del ejemplo dice qué es y qué no garantiza la cita comprobada', () => {
+  render(<Report state={ok(EJEMPLO.respuesta, true)} />);
+  const nota = screen.getByText(EJEMPLO.etiqueta).nextElementSibling!;
+  expect(nota).toHaveTextContent(EJEMPLO.nota);
+  for (const t of [
+    /^Informe real, sin editar\./,
+    /revisión del autor \(Anexos del TFG, tabla A\.1; valoración provisional\) encuentra errores/,
+    /clasifica el proyecto como sistema de IA de alto riesgo/,
+    /garantiza que el texto citado es literal/,
+    /no que respalde la obligación/,
+    /ni que la norma y la página que le atribuye el modelo sean correctas/,
+  ])
+    expect(nota.textContent).toMatch(t);
+  expect(nota.textContent).not.toMatch(/\d+ de \d+/);
+});
+
+it('esa nota es solo del ejemplo: un informe propio no la lleva', () => {
+  render(<Report state={ok(EJEMPLO.respuesta, false)} />);
+  expect(screen.queryByText(EJEMPLO.nota)).not.toBeInTheDocument();
+  expect(screen.queryByText(/Informe real, sin editar/)).not.toBeInTheDocument();
+});
+
+it('el error que la nota reconoce está de verdad en el informe de ejemplo', () => {
+  expect(EJEMPLO.respuesta.respuesta_completa).toContain('está catalogada como sistema de IA de alto riesgo');
+});
+
 it('renderiza una respuesta mínima de un backend antiguo', () => {
   render(
     <Report state={ok({ respuesta_completa: '## RGPD\n\ntexto', normativas_detectadas: [], chunks_utilizados: 0 })} />,

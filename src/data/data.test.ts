@@ -1,6 +1,8 @@
-import { EJEMPLO } from './example';
+import { markCitations } from '../lib/citations';
+import { renderMarkdown } from '../lib/markdown';
+import { EJEMPLO, OBLIGACION_PORTADA, obligacionCon } from './example';
 import { NORMAS, TOTAL_FRAGMENTOS } from './normas';
-import { FRASE_CITADA, RGPD_PAGINA } from './rgpd';
+import { FRASE_CITADA, GUIA_COOKIES_PAGINA } from './guia-cookies';
 
 it('hay 22 normas', () => {
   expect(NORMAS).toHaveLength(22);
@@ -20,9 +22,42 @@ it('los stems son únicos', () => {
   expect(new Set(NORMAS.map((n) => n.stem)).size).toBe(22);
 });
 
-it('la página del RGPD tiene los considerandos 30 a 33', () => {
-  expect(RGPD_PAGINA.considerandos.map((c) => c.n)).toEqual([30, 31, 32, 33]);
-  expect(RGPD_PAGINA.considerandos[0].texto.endsWith(FRASE_CITADA)).toBe(true);
+describe('la página de la portada', () => {
+  it('es la 22 de la guía de cookies y la frase citada es uno de sus párrafos, entero', () => {
+    expect(GUIA_COOKIES_PAGINA.cabecera[0]).toBe('22');
+    expect(GUIA_COOKIES_PAGINA.parrafos[0]).toBe(FRASE_CITADA);
+    expect(GUIA_COOKIES_PAGINA.parrafos).toHaveLength(2);
+  });
+
+  it('la frase citada cierra, literal, una cita del informe de ejemplo', () => {
+    expect(OBLIGACION_PORTADA.cita.endsWith(FRASE_CITADA)).toBe(true);
+    expect(OBLIGACION_PORTADA.fuente).toBe('Guía sobre uso de cookies - AEPD, p. 22');
+    expect(OBLIGACION_PORTADA.norma).toBe('Guía sobre uso de cookies – AEPD');
+    // The quote starts in the paragraph before, which the sheet leaves out.
+    expect(OBLIGACION_PORTADA.cita).toMatch(/^suministrarse esta información .* documento\. A fin de mantener/);
+  });
+
+  it('esa cita es una de las comprobadas, no de las tres que no lo están', () => {
+    const div = document.createElement('div');
+    div.innerHTML = renderMarkdown(EJEMPLO.respuesta.respuesta_completa);
+    expect(markCitations(div, EJEMPLO.respuesta.citas)).toBe('marked');
+    const cita = Array.from(div.querySelectorAll('blockquote')).filter((q) => q.textContent!.includes(FRASE_CITADA));
+    expect(cita).toHaveLength(1);
+    expect(cita[0].dataset.cita).toBe('verificada');
+  });
+
+  it('la obligación se lee del informe, con sus dos pasos de implementación', () => {
+    const informe = EJEMPLO.respuesta.respuesta_completa;
+    expect(informe).toContain(`**Interpretación:** ${OBLIGACION_PORTADA.interpretacion}`);
+    expect(OBLIGACION_PORTADA.implementacion).toHaveLength(2);
+    for (const paso of OBLIGACION_PORTADA.implementacion) expect(informe).toContain(`- ${paso}`);
+  });
+
+  it('falla en vez de inventar si el informe no tiene esa cita', () => {
+    expect(() => obligacionCon(EJEMPLO.respuesta.respuesta_completa, 'una frase que el informe no cita')).toThrow();
+    // Cited, but in the list of unverified quotes at the end: that is not an obligation.
+    expect(() => obligacionCon('## Verificación de citas\n- "frase"', 'frase')).toThrow();
+  });
 });
 
 it('el informe de ejemplo es el real', () => {

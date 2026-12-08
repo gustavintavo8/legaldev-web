@@ -133,6 +133,13 @@
   font-size: var(--step-small);
 }
 
+/* What the example is and is not, right under its label. */
+.exampleNote {
+  margin-top: -8px;
+  font-size: var(--step-small);
+  color: var(--ink-soft);
+}
+
 .figure {
   font-size: var(--step-lead);
   font-weight: 500;

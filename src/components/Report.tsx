@@ -185,7 +185,12 @@ function Success({ data, ejemplo, arrival }: { data: RAGResponse; ejemplo: boole
         {copyMessage ?? ready}
       </p>
       <header className={styles.summary}>
-        {ejemplo && <p className={styles.example}>{EJEMPLO.etiqueta}</p>}
+        {ejemplo && (
+          <>
+            <p className={styles.example}>{EJEMPLO.etiqueta}</p>
+            <p className={styles.exampleNote}>{EJEMPLO.nota}</p>
+          </>
+        )}
 
         {citas &&
           (citas.total > 0 ? (

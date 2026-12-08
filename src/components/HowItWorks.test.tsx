@@ -1,4 +1,5 @@
 import { render, screen, within } from '@testing-library/react';
+import { EJEMPLO } from '../data/example';
 import HowItWorks from './HowItWorks';
 
 it('tiene título y las tres frases del recorrido', () => {
@@ -31,6 +32,19 @@ it('muestra el embudo con sus cifras reales', () => {
 it('cierra con la verificación de citas', () => {
   render(<HowItWorks />);
   expect(screen.getAllByText(/10 de 13/).length).toBeGreaterThan(0);
+});
+
+// Review of 21/11/2026, W1: the last step showed the obligation drawn from recital 30 of the RGPD.
+it('el último paso enseña una obligación del informe de ejemplo tal como está en el informe', () => {
+  const { container } = render(<HowItWorks />);
+  const panel = screen.getByText('Cita comprobada en el texto oficial').closest('[data-ui]')!;
+  expect(panel).toHaveTextContent('Guía sobre uso de cookies – AEPD');
+  const cita = panel.querySelector('blockquote span:last-child')!.textContent!;
+  expect(cita).toMatch(/^«suministrarse esta información .* política privacidad\.» — Guía sobre uso de cookies - AEPD, p\. 22$/);
+  const informe = EJEMPLO.respuesta.respuesta_completa;
+  expect(informe).toContain(`> "${cita.slice(1, cita.indexOf('» — '))}" — Guía sobre uso de cookies - AEPD, p. 22`);
+  expect(informe).toContain(`**Interpretación:** ${panel.querySelector('p:nth-of-type(2)')!.textContent!.replace('Interpretación: ', '')}`);
+  expect(container.textContent).not.toMatch(/per files|perfiles|RGPD, p\. 6/);
 });
 
 it('nombra la tecnología en una línea', () => {

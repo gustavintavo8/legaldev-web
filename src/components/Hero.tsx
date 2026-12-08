@@ -1,10 +1,11 @@
 import { useReducedMotion } from 'motion/react';
-import GazetteSheet from './GazetteSheet';
+import { OBLIGACION_PORTADA } from '../data/example';
+import CitedPage from './CitedPage';
 import styles from './Hero.module.css';
 
 // The signature move runs once at load, when the main thread is busiest, so it
 // is plain CSS (Hero.module.css): field 0–0.7 s, sheet from 0.25 s, highlight
-// from 0.75 s, margin note at 1.35 s.
+// from 0.75 s, margin note at 1.55 s.
 export default function Hero({ onExample }: { onExample: () => void }) {
   const reduce = useReducedMotion();
   const goToDemo = () =>
@@ -32,15 +33,19 @@ export default function Hero({ onExample }: { onExample: () => void }) {
         {/* The shutter: the yellow field opens from the left, then the page arrives on it. */}
         <div className={styles.field} aria-hidden="true" />
         <div className={styles.sheetWrap}>
-          <GazetteSheet
+          <CitedPage
             note={
+              // Words of the example report, not of this page: the quote's source as the model
+              // wrote it, its reading and what it tells the developer to do (data/example.ts).
               <aside className={styles.note}>
-                <p className={styles.noteTitle}>Cita comprobada · RGPD, p. 6</p>
-                <p>Tu asistente puede crear perfiles de los freelancers y de sus clientes.</p>
+                <p className={styles.noteTitle}>Cita comprobada · {OBLIGACION_PORTADA.fuente}</p>
+                <p>{OBLIGACION_PORTADA.interpretacion}</p>
                 <ul>
-                  <li>Seudonimiza los datos antes de generar texto.</li>
-                  <li>Documenta el perfilado en el registro de actividades.</li>
+                  {OBLIGACION_PORTADA.implementacion.map((paso) => (
+                    <li key={paso}>{paso}</li>
+                  ))}
                 </ul>
+                <p className={styles.noteSource}>Del informe de ejemplo.</p>
               </aside>
             }
           />

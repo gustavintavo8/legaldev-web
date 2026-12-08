@@ -1,5 +1,5 @@
 import { type CSSProperties, useRef } from 'react';
-import { EJEMPLO } from '../data/example';
+import { EJEMPLO, OBLIGACION_PORTADA } from '../data/example';
 import { useSeen } from '../hooks/useSeen';
 import styles from './HowItWorks.module.css';
 import Reveal from './Reveal';
@@ -130,16 +130,16 @@ export default function HowItWorks() {
           </div>
           <Reveal delay={0.14} className={styles.response}>
             <div className={styles.panel} data-ui>
-              <p className={styles.panelTitle}>Reglamento General de Protección de Datos (RGPD)</p>
+              {/* An obligation of the example report, in the report's own words (data/example.ts). */}
+              <p className={styles.panelTitle}>{OBLIGACION_PORTADA.norma}</p>
               <blockquote className={styles.quote}>
                 <span className={styles.quoteLabel}>Cita comprobada en el texto oficial</span>
                 <span className={styles.quoteText}>
-                  «ser utilizadas para elaborar per files de las personas físicas e identificarlas.» — RGPD, p. 6
+                  «{OBLIGACION_PORTADA.cita}» — {OBLIGACION_PORTADA.fuente}
                 </span>
               </blockquote>
               <p>
-                <b>Interpretación:</b> La IA generativa que redacta propuestas puede crear perfiles a partir de datos
-                personales (nombre, email, datos financieros) de los freelancers y sus clientes.
+                <b>Interpretación:</b> {OBLIGACION_PORTADA.interpretacion}
               </p>
               <p className={styles.check}>
                 {citas.verificadas} de {citas.total} citas comprobadas en el texto oficial. Las otras{' '}
