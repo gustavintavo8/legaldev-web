@@ -117,6 +117,63 @@ it('si queda neutro no escribe ninguna etiqueta', () => {
   expect(div.querySelectorAll('.cita-etiqueta')).toHaveLength(0);
 });
 
+// Review of the branch (R1): the server counts a quote inside another one as
+// two (app/citations.py, extract_quotes goes line by line), and the outer
+// blockquote's text starts with the inner one's, so the entry of the invented
+// inner quote landed on the real outer one and the invented one came out as
+// checked.
+it('con una cita dentro de otra no marca ninguna', () => {
+  const div = document.createElement('div');
+  div.innerHTML = renderMarkdown(
+    ['> > "interior inventada por el modelo" — RGPD, p. 1', '>', '> "exterior real del texto oficial" — RGPD, p. 2'].join('\n'),
+  );
+  document.body.appendChild(div);
+  expect(div.querySelectorAll('blockquote')).toHaveLength(2);
+  expect(markCitations(div, citas(['interior inventada por el modelo'], 2))).toBe('neutral');
+  expect(div.querySelectorAll('blockquote[data-cita]')).toHaveLength(0);
+  expect(div.querySelectorAll('.cita-etiqueta, .cita-nota')).toHaveLength(0);
+});
+
+describe('dos citas con el mismo arranque', () => {
+  // 144 characters in common: the server cuts each unverified entry to 120, so
+  // the entry fits both quotes.
+  const COMUN = 'el responsable del tratamiento aplicará las medidas técnicas y organizativas apropiadas para garantizar un nivel de seguridad adecuado al riesgo, ';
+  const REAL = `${COMUN}que en su caso incluya la seudonimización`;
+  const INVENTADA = `${COMUN}y publicará cada trimestre un informe de auditoría`;
+
+  function montar(): HTMLDivElement {
+    const div = document.createElement('div');
+    div.innerHTML = renderMarkdown([REAL, INVENTADA, C].map((q, i) => `> "${q}" — Norma ${i}, p. ${i + 1}`).join('\n\n'));
+    document.body.appendChild(div);
+    return div;
+  }
+
+  it('no marca ninguna si solo una está sin comprobar: no se sabe cuál', () => {
+    expect(COMUN.length).toBeGreaterThan(120);
+    const div = montar();
+    expect(markCitations(div, citas([INVENTADA.slice(0, 120)]))).toBe('neutral');
+    expect(div.querySelectorAll('blockquote[data-cita]')).toHaveLength(0);
+    expect(div.querySelectorAll('.cita-etiqueta, .cita-nota')).toHaveLength(0);
+  });
+
+  it('las marca si las dos están sin comprobar', () => {
+    const div = montar();
+    expect(markCitations(div, citas([REAL.slice(0, 120), INVENTADA.slice(0, 120)]))).toBe('marked');
+    const [a, b, c] = Array.from(div.querySelectorAll('blockquote'));
+    expect(a.dataset.cita).toBe('no-verificada');
+    expect(b.dataset.cita).toBe('no-verificada');
+    expect(c.dataset.cita).toBe('verificada');
+  });
+
+  it('no marca ninguna si la entrada de una cita corta encaja también con otra más larga', () => {
+    const div = document.createElement('div');
+    div.innerHTML = renderMarkdown(['el interesado tendrá derecho', 'el interesado tendrá derecho a obtener la supresión'].map((q) => `> "${q}" — RGPD, p. 1`).join('\n\n'));
+    document.body.appendChild(div);
+    expect(markCitations(div, citas(['el interesado tendrá derecho'], 2))).toBe('neutral');
+    expect(div.querySelectorAll('blockquote[data-cita]')).toHaveLength(0);
+  });
+});
+
 it('quita el emoji inicial del aviso', () => {
   expect(stripLeadingEmoji('⚠️ Esta información es orientativa')).toBe('Esta información es orientativa'); // taste-skill-ignore: input of the strip test
 });

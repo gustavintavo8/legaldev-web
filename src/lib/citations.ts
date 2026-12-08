@@ -49,21 +49,28 @@ function label(text: string): HTMLParagraphElement {
  * when the quotes on the page are exactly the ones the backend counted and
  * every unverified entry is matched to its own blockquote. Otherwise nothing
  * is marked: the page never claims a quote was checked when it can't tell
- * which one.
+ * which one. Two cases where it can't: a quote inside another (the server
+ * counts both, and the outer blockquote's text starts with the inner one's),
+ * and an entry that fits more quotes than the entries that say so (two quotes
+ * that share their first 120 chars, one found and one not).
  */
 export function markCitations(root: HTMLElement, citas: CitationStats | undefined): 'marked' | 'neutral' {
   if (!citas) return 'neutral';
+  if (root.querySelector('blockquote blockquote')) return 'neutral';
   const candidates = Array.from(root.querySelectorAll('blockquote')).filter((q) => !q.dataset.cita);
   const quotes = candidates.filter((q) => quotedText(q.textContent ?? '') !== null);
   if (quotes.length !== citas.total) return 'neutral';
   const normalized = quotes.map((q) => normalize(quotedText(q.textContent ?? '') ?? ''));
   const unverifiedIdx = new Set<number>();
 
-  for (const entry of citas.no_verificadas) {
-    const needle = normalize(entry);
-    const i = normalized.findIndex((n, idx) => !unverifiedIdx.has(idx) && needle.length > 0 && n.startsWith(needle));
-    if (i === -1) return 'neutral';
-    unverifiedIdx.add(i);
+  const needles = citas.no_verificadas.map(normalize);
+  for (const needle of new Set(needles)) {
+    if (needle.length === 0) return 'neutral';
+    const matches = normalized.flatMap((n, i) => (n.startsWith(needle) ? [i] : []));
+    // As many quotes start like this as entries say so: all of them are
+    // unverified. Any other count, and the entry has no blockquote of its own.
+    if (matches.length !== needles.filter((n) => n === needle).length) return 'neutral';
+    for (const i of matches) unverifiedIdx.add(i);
   }
 
   quotes.forEach((q, i) => {
