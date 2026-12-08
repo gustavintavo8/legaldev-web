@@ -8,7 +8,9 @@ import App from './App';
 // dictating "exactly" what to implement, the index has 22 documents (not 16) and
 // llama-4-scout was retired on 17/07/2026. The MCP server is in production since
 // 06/11/2026, so it is no longer something still to come. Seven of the 22 are AEPD
-// guides and one is the CCII code, so they are not "22 normas" (C-15).
+// guides and one is the CCII code, so they are not "22 normas" (C-15). There is no
+// «capítulo 23»: 23-detalle.tex is a file of chapter 11 of the Documentos técnicos,
+// and the Memoria has seven chapters (review of 21/11/2026, W4).
 const INEXACTAS = [
   /exactamente/i,
   /te dice qu[eé]/i,
@@ -16,6 +18,7 @@ const INEXACTAS = [
   /\b16 (documentos|normas)\b/i,
   /demo prevista|pasará a ser un servidor MCP|Pronto, dentro/i,
   /\b22 normas\b/i,
+  /capítulo 23/i,
 ];
 
 afterEach(() => vi.unstubAllGlobals());
@@ -40,4 +43,12 @@ it('el texto visible no repite las afirmaciones inexactas', () => {
   for (const re of INEXACTAS) expect(text).not.toMatch(re);
   expect(text).not.toContain('solo aplica al sector público');
   expect(text).toContain('Los 22 textos que lee');
+});
+
+it('remite al diseño de las herramientas MCP por su tabla, no por un capítulo que no existe', () => {
+  vi.stubGlobal('fetch', vi.fn(() => new Promise<Response>(() => {})));
+  render(<App />);
+  expect(document.body.textContent).toContain(
+    'Diseño de las herramientas según el diseño de detalle del TFG (tabla 11.2 de los Documentos técnicos).',
+  );
 });

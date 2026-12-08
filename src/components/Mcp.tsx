@@ -2,7 +2,8 @@ import { REPO } from '../data/site';
 import styles from './Mcp.module.css';
 import Reveal from './Reveal';
 
-// The tool design in legaldev-tfg/capitulos/23-detalle.tex (table tab:det-mcp-herramientas).
+// The tool design in legaldev-tfg/capitulos/23-detalle.tex (tab:det-mcp-herramientas): table 11.2 of the
+// Documentos técnicos, chapter 11 «Diseño: arquitectura y detalle». The file number is not a chapter number.
 const TOOLS = [
   {
     name: 'analizar_proyecto',
@@ -70,7 +71,10 @@ export default function Mcp() {
               </Reveal>
             ))}
           </ul>
-          <p className={styles.caption}>Diseño de las herramientas según el capítulo 23 de la memoria.</p>
+          {/* Not «capítulo 23»: 23-detalle.tex is a file name. The table is 11.2 of the Documentos técnicos. */}
+          <p className={styles.caption}>
+            Diseño de las herramientas según el diseño de detalle del TFG (tabla 11.2 de los Documentos técnicos).
+          </p>
         </div>
       </div>
     </section>
