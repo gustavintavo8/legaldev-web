@@ -3,9 +3,12 @@ import type { Questionnaire, RAGResponse } from './types';
 // NOTE: the /docs links in Hero and Footer use this origin too.
 export const API_BASE = 'https://gustavintavo8-legaldev.hf.space';
 
+// One try. A cold start takes longer: useHealth asks again while it waits.
 const HEALTH_TIMEOUT_MS = 8000;
 
-export type Health = { state: 'online'; chunks: number } | { state: 'waking' } | { state: 'offline' };
+// `chunks` is null when the page knows the server is up from a successful
+// analysis and /health has not answered yet (hooks/useHealth.ts).
+export type Health = { state: 'online'; chunks: number | null } | { state: 'waking' } | { state: 'offline' };
 
 export class ApiError extends Error {
   status: number | null;

@@ -161,9 +161,18 @@ describe('línea de estado', () => {
     render(<Harness health={{ state: 'online', chunks: 13756 }} />);
     expect(screen.getByRole('status')).toHaveTextContent('13.756 fragmentos de 22 textos');
   });
+  it('online por un análisis con éxito, sin el dato de /health: no inventa los fragmentos', () => {
+    render(<Harness health={{ state: 'online', chunks: null }} />);
+    expect(screen.getByRole('status')).toHaveTextContent(/^Servidor activo\. Un análisis tarda unos 20 s\.$/);
+    expect(screen.getByRole('status')).toHaveAttribute('data-state', 'online');
+  });
   it('despertando', () => {
     render(<Harness health={{ state: 'waking' }} />);
-    expect(screen.getByRole('status')).toHaveTextContent('40–60 s');
+    expect(screen.getByRole('status')).toHaveTextContent('El servidor está arrancando: la primera consulta puede tardar 40–60 s.');
+  });
+  it('comprobando', () => {
+    render(<Harness health={{ state: 'checking' }} />);
+    expect(screen.getByRole('status')).toHaveTextContent('La primera consulta puede tardar 40–60 s si estaba inactivo.');
   });
   it('offline ofrece el ejemplo', () => {
     render(<Harness health={{ state: 'offline' }} />);

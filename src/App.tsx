@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import Demo from './components/Demo';
 import Footer from './components/Footer';
 import Hero from './components/Hero';
@@ -11,7 +12,13 @@ import { useHealth } from './hooks/useHealth';
 
 export default function App() {
   const analysis = useAnalysis();
-  const health = useHealth();
+  const { health, confirmOnline } = useHealth();
+
+  // A real report came back: the server is up, even if /health was still waiting.
+  const answered = analysis.state.kind === 'success' && !analysis.state.ejemplo;
+  useEffect(() => {
+    if (answered) confirmOnline();
+  }, [answered, confirmOnline]);
 
   return (
     <>
