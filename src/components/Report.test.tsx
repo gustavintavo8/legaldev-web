@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { vi } from 'vitest';
 import { EJEMPLO } from '../data/example';
@@ -70,7 +70,30 @@ it('el barrido va sobre un bloque que contiene la cita entera, no sobre el párr
   const q = container.querySelector('blockquote[data-cita="verificada"]')!;
   const wrapper = q.querySelector(':scope > div');
   expect(wrapper).not.toBeNull();
-  expect(wrapper!.querySelector(':scope > p')?.textContent?.trim()).toBe(q.textContent?.trim());
+  // The whole quote: everything in the blockquote but the label before it.
+  const label = q.querySelector(':scope > .cita-etiqueta')!;
+  expect(wrapper!.querySelectorAll('.cita-etiqueta')).toHaveLength(0);
+  const sinEspacios = (t: string | null) => (t ?? '').replace(/\s+/g, '');
+  expect(sinEspacios(label.textContent) + sinEspacios(wrapper!.querySelector(':scope > p')!.textContent)).toBe(sinEspacios(q.textContent));
+  expect(wrapper!.querySelector(':scope > p')!.textContent).toMatch(/^["“«]/);
+});
+
+it('la etiqueta de cada cita es texto de la página, una sola vez, y va delante de la cita', () => {
+  const { container } = render(<Report state={ok()} />);
+  const etiquetas = (sel: string) =>
+    Array.from(container.querySelectorAll(sel)).map((q) => Array.from(q.querySelectorAll('.cita-etiqueta')).map((e) => e.textContent));
+  expect(etiquetas('blockquote[data-cita="verificada"]')).toEqual(Array(10).fill(['Cita comprobada en el texto oficial']));
+  expect(etiquetas('blockquote[data-cita="no-verificada"]')).toEqual(Array(3).fill(['Cita sin comprobar']));
+  for (const q of container.querySelectorAll('blockquote[data-cita]')) {
+    expect(q.firstElementChild).toHaveClass('cita-etiqueta');
+    // Real text, so it is copied and read aloud: nothing hides it from assistive technology.
+    expect(q.firstElementChild).not.toHaveAttribute('aria-hidden');
+  }
+  for (const q of container.querySelectorAll('blockquote[data-cita="no-verificada"]')) {
+    expect(q.nextElementSibling).toHaveTextContent('No encontrada en el texto oficial recuperado');
+  }
+  expect(container.querySelectorAll('.cita-etiqueta')).toHaveLength(13);
+  expect(container.querySelectorAll('blockquote:not([data-cita]) .cita-etiqueta')).toHaveLength(0);
 });
 
 it('no marca nada si no puede casar las no verificadas', () => {
@@ -176,4 +199,114 @@ it('muestra el progreso mientras carga', () => {
   render(<Report state={{ kind: 'loading', startedAt: Date.now() }} />);
   expect(screen.getByText('Analizando normativa…')).toBeInTheDocument();
   expect(screen.getByText('0 s')).toBeInTheDocument();
+});
+
+describe('copiar el informe', () => {
+  const AVISO = EJEMPLO.respuesta.disclaimer!;
+
+  it('copia el Markdown que se muestra, con el aviso una sola vez y delante', async () => {
+    const user = userEvent.setup();
+    const write = vi.spyOn(navigator.clipboard, 'writeText');
+    // As the API sends it: the notice opens and closes the report.
+    const data = { ...EJEMPLO.respuesta, respuesta_completa: `> ${AVISO}\n\n${EJEMPLO.respuesta.respuesta_completa}\n\n> ${AVISO}` };
+    render(<Report state={ok(data)} />);
+    await user.click(screen.getByRole('button', { name: 'Copiar informe (Markdown)' }));
+    expect(write).toHaveBeenCalledTimes(1);
+    const copiado = write.mock.calls[0][0];
+    expect(copiado).toBe(`> ${AVISO}\n\n${EJEMPLO.respuesta.respuesta_completa.trim()}\n`);
+    expect(copiado.split('no constituye asesoramiento legal')).toHaveLength(2);
+    expect(copiado).toContain('## Verificación de citas');
+    expect(await navigator.clipboard.readText()).toBe(copiado);
+  });
+
+  it('copia también el aviso cuando el informe no lo trae dentro', async () => {
+    const user = userEvent.setup();
+    const write = vi.spyOn(navigator.clipboard, 'writeText');
+    render(<Report state={ok(EJEMPLO.respuesta, true)} />);
+    await user.click(screen.getByRole('button', { name: 'Copiar informe (Markdown)' }));
+    expect(write.mock.calls[0][0].startsWith(`> ${AVISO}\n\n**Sumario ejecutivo**`)).toBe(true);
+  });
+
+  it('anuncia el resultado en la región viva del informe y lo muestra junto al botón sin repetirlo', async () => {
+    const user = userEvent.setup();
+    const { container } = render(<Report state={ok()} />);
+    expect(screen.getByRole('status')).toHaveTextContent('Informe listo: 10 de 13 citas comprobadas.');
+    await user.click(screen.getByRole('button', { name: 'Copiar informe (Markdown)' }));
+    const MENSAJE = 'Informe copiado al portapapeles en Markdown, con su aviso.';
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent(MENSAJE));
+    const visibles = Array.from(container.querySelectorAll('header p')).filter((p) => p.textContent === MENSAJE);
+    expect(visibles).toHaveLength(1);
+    expect(visibles[0]).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.getAllByRole('status')).toHaveLength(1);
+  });
+
+  it('si el navegador no deja copiar, lo dice y no finge que ha copiado', async () => {
+    const user = userEvent.setup();
+    vi.spyOn(navigator.clipboard, 'writeText').mockRejectedValue(new DOMException('denegado', 'NotAllowedError'));
+    render(<Report state={ok()} />);
+    await user.click(screen.getByRole('button', { name: 'Copiar informe (Markdown)' }));
+    await waitFor(() =>
+      expect(screen.getByRole('status')).toHaveTextContent('No se ha podido copiar el informe. Selecciona el texto y cópialo a mano.'),
+    );
+    expect(screen.queryByText(/Informe copiado/)).not.toBeInTheDocument();
+  });
+
+  // Without user-event, which brings its own clipboard: the page sees what is put here.
+  const conPortapapeles = (clipboard: unknown) => {
+    Object.defineProperty(navigator, 'clipboard', { value: clipboard, configurable: true });
+    return () => {
+      delete (navigator as { clipboard?: unknown }).clipboard;
+    };
+  };
+
+  it('sin portapapeles (contexto no seguro) también avisa del fallo', async () => {
+    const restore = conPortapapeles(undefined);
+    render(<Report state={ok()} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Copiar informe (Markdown)' }));
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent(/^No se ha podido copiar el informe/));
+    restore();
+  });
+
+  it('el mensaje visible se retira solo y el temporizador se limpia al desmontar', async () => {
+    const restore = conPortapapeles({ writeText: vi.fn().mockResolvedValue(undefined) });
+    const { container, unmount } = render(<Report state={ok()} />);
+    const copiar = screen.getByRole('button', { name: 'Copiar informe (Markdown)' });
+    const visible = () => container.querySelector('header [data-state="copied"]');
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    try {
+      fireEvent.click(copiar);
+      await act(async () => {});
+      expect(visible()).not.toBeNull();
+      act(() => {
+        vi.advanceTimersByTime(5999);
+      });
+      expect(visible()).not.toBeNull();
+      act(() => {
+        vi.advanceTimersByTime(1);
+      });
+      expect(visible()).toBeNull();
+      // The announcement stays: emptying it would make the region say «Informe listo» again.
+      expect(screen.getByRole('status')).toHaveTextContent(/^Informe copiado/);
+
+      fireEvent.click(copiar);
+      // Emptied while it copies, so the same sentence is announced a second time.
+      expect(screen.getByRole('status')).toBeEmptyDOMElement();
+      await act(async () => {});
+      expect(screen.getByRole('status')).toHaveTextContent(/^Informe copiado/);
+      expect(visible()).not.toBeNull();
+      expect(vi.getTimerCount()).toBe(1);
+      unmount();
+      expect(vi.getTimerCount()).toBe(0);
+    } finally {
+      vi.useRealTimers();
+      restore();
+    }
+  });
+
+  it('no ofrece copiar un informe sin texto ni mientras carga o falla', () => {
+    const { rerender } = render(<Report state={ok({ respuesta_completa: '  ', normativas_detectadas: [], chunks_utilizados: 0 })} />);
+    expect(screen.queryByRole('button', { name: /Copiar/ })).not.toBeInTheDocument();
+    rerender(<Report state={{ kind: 'loading', startedAt: Date.now() }} />);
+    expect(screen.queryByRole('button', { name: /Copiar/ })).not.toBeInTheDocument();
+  });
 });

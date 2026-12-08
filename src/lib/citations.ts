@@ -26,7 +26,22 @@ function quotedText(text: string): string | null {
   return text.slice(open + 1, close);
 }
 
+export const ETIQUETA_VERIFICADA = 'Cita comprobada en el texto oficial';
+export const ETIQUETA_NO_VERIFICADA = 'Cita sin comprobar';
 const NOTE = 'No encontrada en el texto oficial recuperado';
+
+/**
+ * The label is real text, the first paragraph of the quote: a CSS `::before`
+ * is not copied with the report and not every screen reader reads it. The
+ * sanitizer drops any class from the report (markdown.ts), so only this
+ * function writes `cita-etiqueta`.
+ */
+function label(text: string): HTMLParagraphElement {
+  const p = document.createElement('p');
+  p.className = 'cita-etiqueta';
+  p.textContent = text;
+  return p;
+}
 
 /**
  * Marks each report quote as verified or not. The API lists only the
@@ -54,12 +69,14 @@ export function markCitations(root: HTMLElement, citas: CitationStats | undefine
   quotes.forEach((q, i) => {
     if (unverifiedIdx.has(i)) {
       q.dataset.cita = 'no-verificada';
+      q.prepend(label(ETIQUETA_NO_VERIFICADA));
       const note = document.createElement('p');
       note.className = 'cita-nota';
       note.textContent = NOTE;
       q.after(note);
     } else {
       q.dataset.cita = 'verificada';
+      q.prepend(label(ETIQUETA_VERIFICADA));
     }
   });
   return 'marked';
@@ -83,4 +100,20 @@ export function stripDisclaimerQuotes(markdown: string, disclaimer: string | und
   if (out.startsWith(quote)) out = out.slice(quote.length).trimStart();
   if (out.endsWith(quote)) out = out.slice(0, out.length - quote.length).trimEnd();
   return out;
+}
+
+/**
+ * What «Copiar informe (Markdown)» puts on the clipboard: the Markdown the page
+ * shows, under the same notice the page shows above it, once. The notice goes
+ * as a blockquote, the way the API itself writes it, so the copy never travels
+ * without it.
+ */
+export function reportMarkdown(markdown: string, disclaimer: string | undefined): string {
+  const body = stripDisclaimerQuotes(markdown, disclaimer).trim();
+  const aviso = disclaimer?.trim();
+  return aviso ? `> ${aviso}
+
+${body}
+` : `${body}
+`;
 }

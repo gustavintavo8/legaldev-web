@@ -2,7 +2,7 @@ import { AnimatePresence, animate, motion, stagger, useReducedMotion } from 'mot
 import { type RefObject, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { EJEMPLO } from '../data/example';
 import type { AnalysisState } from '../hooks/useAnalysis';
-import { markCitations, stripDisclaimerQuotes, stripLeadingEmoji } from '../lib/citations';
+import { markCitations, reportMarkdown, stripDisclaimerQuotes, stripLeadingEmoji } from '../lib/citations';
 import { renderMarkdown } from '../lib/markdown';
 import { observeOnce } from '../lib/observeOnce';
 import type { CitationStats, RAGResponse } from '../lib/types';
@@ -81,8 +81,9 @@ function Body({ markdown, citas }: { markdown: string; citas: CitationStats | un
     // clip-path on the inline, multi-line highlighted <p> clips to its first
     // line in Chromium, so the sweep runs on a block wrapper around it.
     for (const q of verified) {
-      const p = q.querySelector(':scope > p');
-      if (!p || p.parentElement?.classList.contains(styles.trazo)) continue;
+      // The quote's own paragraph, not the label markCitations puts before it.
+      const p = q.querySelector(':scope > p:not(.cita-etiqueta)');
+      if (!p) continue;
       const trazo = document.createElement('div');
       trazo.className = styles.trazo;
       p.replaceWith(trazo);
@@ -103,14 +104,74 @@ function Body({ markdown, citas }: { markdown: string; citas: CitationStats | un
   return <div ref={ref} className={styles.prose} dangerouslySetInnerHTML={{ __html: html }} />;
 }
 
+type CopyState = 'idle' | 'copied' | 'failed';
+
+const COPY_MESSAGE: Record<Exclude<CopyState, 'idle'>, string> = {
+  copied: 'Informe copiado al portapapeles en Markdown, con su aviso.',
+  failed: 'No se ha podido copiar el informe. Selecciona el texto y cópialo a mano.',
+};
+
+/**
+ * Copies the report as Markdown. The result is said twice on purpose: next to
+ * the button for whoever sees it, and through `announce` in the article's one
+ * live region for whoever doesn't. The visible line is not a second live
+ * region, so it is never read twice.
+ */
+function CopyButton({ text, announce }: { text: string; announce: (message: string) => void }) {
+  const [state, setState] = useState<CopyState>('idle');
+  const timer = useRef<number | undefined>(undefined);
+  const alive = useRef(true);
+
+  useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+      window.clearTimeout(timer.current);
+    };
+  }, []);
+
+  const copy = async () => {
+    window.clearTimeout(timer.current);
+    // Emptied first, so a second copy is announced again.
+    announce('');
+    let next: Exclude<CopyState, 'idle'> = 'copied';
+    try {
+      // Undefined outside a secure context and in old browsers: that throws, and is reported like a refusal.
+      await navigator.clipboard.writeText(text);
+    } catch {
+      next = 'failed';
+    }
+    if (!alive.current) return;
+    setState(next);
+    announce(COPY_MESSAGE[next]);
+    timer.current = window.setTimeout(() => setState('idle'), 6000);
+  };
+
+  return (
+    <div className={styles.copy}>
+      <button type="button" className={styles.copyButton} onClick={copy}>
+        Copiar informe (Markdown)
+      </button>
+      {state !== 'idle' && (
+        <p className={styles.copyResult} data-state={state} aria-hidden="true">
+          {COPY_MESSAGE[state]}
+        </p>
+      )}
+    </div>
+  );
+}
+
 function Success({ data, ejemplo, arrival }: { data: RAGResponse; ejemplo: boolean; arrival: object }) {
   const { citas, llm_model: model, corpus_version: corpus, disclaimer } = data;
   const ref = useRef<HTMLElement>(null);
   useArrive(ref, true, arrival);
-  const announce =
+  const ready =
     citas && citas.total > 0
       ? `Informe listo: ${citas.verificadas} de ${citas.total} citas comprobadas.`
       : 'Informe listo.';
+  // One live region for the article: first the arrival, later the result of copying.
+  const [copyMessage, setCopyMessage] = useState<string | null>(null);
+  const hasText = data.respuesta_completa.trim().length > 0;
   return (
     <article
       ref={ref}
@@ -121,7 +182,7 @@ function Success({ data, ejemplo, arrival }: { data: RAGResponse; ejemplo: boole
       data-ai-model={model ?? 'desconocido'}
     >
       <p role="status" className="sr-only">
-        {announce}
+        {copyMessage ?? ready}
       </p>
       <header className={styles.summary}>
         {ejemplo && <p className={styles.example}>{EJEMPLO.etiqueta}</p>}
@@ -156,6 +217,8 @@ function Success({ data, ejemplo, arrival }: { data: RAGResponse; ejemplo: boole
             LegalDev. Las citas se comprueban de forma automática; la interpretación, no.
           </p>
         )}
+
+        {hasText && <CopyButton text={reportMarkdown(data.respuesta_completa, disclaimer)} announce={setCopyMessage} />}
       </header>
 
       <div className={styles.content}>
@@ -166,7 +229,7 @@ function Success({ data, ejemplo, arrival }: { data: RAGResponse; ejemplo: boole
             <p>{stripLeadingEmoji(disclaimer)}</p>
           </div>
         )}
-        {data.respuesta_completa.trim() ? (
+        {hasText ? (
           <Body markdown={stripDisclaimerQuotes(data.respuesta_completa, disclaimer)} citas={citas} />
         ) : (
           <p className={styles.emptyBody}>El servidor no ha devuelto el texto del informe.</p>

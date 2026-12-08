@@ -157,6 +157,15 @@
   }
 }
 
+/* On paper the rules are printed as drawn, seen or not. */
+@media print {
+  .rules s::after,
+  .rules b::before {
+    clip-path: none;
+    transition: none;
+  }
+}
+
 .rules li span {
   font-size: var(--step-small);
   color: var(--ink-soft);
@@ -208,6 +217,13 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .funnel li::before {
+    transform: none;
+    transition: none;
+  }
+}
+
+@media print {
   .funnel li::before {
     transform: none;
     transition: none;

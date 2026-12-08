@@ -282,20 +282,21 @@
   margin: 0;
 }
 
-.prose blockquote[data-cita='verificada']::before,
-.prose blockquote[data-cita='no-verificada']::before {
-  display: block;
+/* The label is real text written by markCitations (lib/citations.ts), not a
+   ::before: it is copied with the report and read by screen readers. */
+.prose :global(.cita-etiqueta) {
   margin-bottom: 8px;
   font-family: var(--font-text);
   font-size: var(--step-small);
   font-weight: 500;
 }
 
-.prose blockquote[data-cita='verificada']::before {
-  content: 'Cita comprobada en el texto oficial';
+.prose blockquote[data-cita='no-verificada'] :global(.cita-etiqueta) {
+  color: var(--error);
 }
 
-.prose blockquote[data-cita='verificada'] p {
+.prose blockquote[data-cita='verificada'] .trazo p,
+.prose blockquote[data-cita='verificada'] > p:not(:global(.cita-etiqueta)) {
   display: inline;
   background: var(--hl);
   box-decoration-break: clone;
@@ -315,12 +316,12 @@
   clip-path: inset(0 0 0 0);
 }
 
-.prose blockquote[data-cita='verificada']::before {
+.prose blockquote[data-cita='verificada'] :global(.cita-etiqueta) {
   opacity: 0;
   transition: opacity 150ms var(--ease-out) calc(var(--sweep-delay, 0ms) + 450ms);
 }
 
-.prose blockquote[data-cita='verificada'][data-swept]::before {
+.prose blockquote[data-cita='verificada'][data-swept] :global(.cita-etiqueta) {
   opacity: 1;
 }
 
@@ -330,20 +331,47 @@
     transition: none;
   }
 
-  .prose blockquote[data-cita='verificada']::before {
+  .prose blockquote[data-cita='verificada'] :global(.cita-etiqueta) {
     opacity: 1;
     transition: none;
   }
 }
 
-.prose blockquote[data-cita='no-verificada']::before {
-  content: 'Cita sin comprobar';
-  color: var(--error);
-}
-
 .prose :global(.cita-nota) {
   margin-top: 6px;
   font-size: var(--step-small);
+  color: var(--error);
+}
+
+/* Copy as Markdown */
+
+.copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.copyButton {
+  min-height: 44px;
+  padding: 0 18px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: var(--step-small);
+  font-weight: 500;
+  transition: transform var(--ui-fast) var(--ease-out);
+}
+
+.copyButton:active {
+  transform: scale(0.97);
+}
+
+.copyResult {
+  font-size: var(--step-small);
+  color: var(--ink-soft);
+}
+
+.copyResult[data-state='failed'] {
   color: var(--error);
 }
 
@@ -381,5 +409,82 @@
 @media (max-width: 640px) {
   .content {
     margin-inline: calc(var(--margin) * -1);
+  }
+}
+
+/* Print and «save as PDF»: the whole report as it ends, whether or not each
+   block has been scrolled into view. Motion writes opacity and transform
+   inline without !important, so these win. The page-wide rules are in
+   styles/global.css. */
+@media print {
+  .output {
+    padding-top: 0;
+  }
+
+  .output *:not(:global(.sr-only)),
+  .output *::before,
+  .output *::after {
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .article {
+    display: block;
+  }
+
+  .summary {
+    position: static;
+    max-height: none;
+    overflow: visible;
+    margin-bottom: 32px;
+  }
+
+  .content {
+    margin-inline: 0;
+    padding: 0;
+    box-shadow: none;
+  }
+
+  .copy {
+    display: none;
+  }
+
+  .prose {
+    max-width: none;
+  }
+
+  .prose pre,
+  .prose table {
+    overflow: visible;
+  }
+
+  .prose pre code {
+    white-space: pre-wrap;
+  }
+
+  .prose h1,
+  .prose h2,
+  .prose h3,
+  .prose :global(.cita-etiqueta) {
+    break-after: avoid;
+  }
+
+  .prose blockquote,
+  .disclaimer {
+    break-inside: avoid;
+  }
+
+  /* Browsers drop backgrounds on paper unless asked: keep the highlighter and
+     the quote's box. The label says the same in words either way. */
+  .prose blockquote,
+  .prose blockquote p,
+  .chips li,
+  .example,
+  .disclaimer {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 }

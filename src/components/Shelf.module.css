@@ -125,6 +125,16 @@
   }
 }
 
+/* On paper every spine is printed whole, seen or not (Motion writes the
+   clip-path inline, without !important), and keeps its ink. */
+@media print {
+  .fill {
+    clip-path: none !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
+
 .spine:focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: 3px;

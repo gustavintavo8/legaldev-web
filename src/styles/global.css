@@ -120,3 +120,27 @@ pre {
   line-height: 1.35;
   letter-spacing: -0.01em;
 }
+
+/* Paper and «save as PDF». What only makes sense on screen is left out (the
+   menu, the form and the footer), and what waits for a scroll to appear is
+   printed as it ends: Reveal marks its element with data-reveal, and Motion
+   writes opacity and transform inline without !important, so these rules win.
+   Each component with its own scroll-drawn detail has its print rule next to
+   it (Report, HowItWorks, Shelf). */
+@media print {
+  #root > nav,
+  #root > footer,
+  #demo {
+    display: none !important;
+  }
+
+  /* With a report on the page, the report is what gets printed. */
+  main:has(#informe article) > :not(#informe) {
+    display: none !important;
+  }
+
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

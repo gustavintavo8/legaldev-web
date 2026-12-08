@@ -34,3 +34,12 @@ it('el contenido aparece aunque el observador nunca dispare', async () => {
   vi.useRealTimers();
   await waitFor(() => expect(wrapper.style.opacity).not.toBe('0'));
 });
+
+it('se marca con data-reveal, que es lo que la hoja de impresión usa para mostrarlo', () => {
+  render(
+    <Reveal as="p">
+      Contenido
+    </Reveal>,
+  );
+  expect(screen.getByText('Contenido')).toHaveAttribute('data-reveal');
+});

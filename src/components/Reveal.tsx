@@ -22,6 +22,8 @@ export default function Reveal({ children, as = 'div', delay = 0, className }: P
     <Tag
       ref={ref as never}
       className={className}
+      // Print shows it whether or not it has been seen (@media print in styles/global.css).
+      data-reveal=""
       initial={reduce ? false : { opacity: 0, transform: 'translateY(20px)' }}
       animate={shown ? { opacity: 1, transform: 'translateY(0px)' } : { opacity: 0, transform: 'translateY(20px)' }}
       transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1], delay }}

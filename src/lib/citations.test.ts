@@ -1,4 +1,4 @@
-import { markCitations, normalize, stripDisclaimerQuotes, stripLeadingEmoji } from './citations';
+import { markCitations, normalize, reportMarkdown, stripDisclaimerQuotes, stripLeadingEmoji } from './citations';
 import { renderMarkdown } from './markdown';
 
 const A = 'ser utilizadas para elaborar per files de las personas físicas e identificarlas.';
@@ -90,11 +90,31 @@ it('queda neutro si el número de citas no coincide con el total', () => {
   expect(div.querySelectorAll('blockquote[data-cita]')).toHaveLength(0);
 });
 
-it('no duplica las notas si se vuelve a marcar', () => {
+it('no duplica las notas ni las etiquetas si se vuelve a marcar', () => {
   const div = mount();
   markCitations(div, citas([B.slice(0, 120)]));
   markCitations(div, citas([B.slice(0, 120)]));
   expect(div.querySelectorAll('.cita-nota')).toHaveLength(1);
+  expect(div.querySelectorAll('.cita-etiqueta')).toHaveLength(3);
+});
+
+it('escribe la etiqueta como texto, delante de la cita, y la cita sigue entera', () => {
+  const div = mount();
+  markCitations(div, citas([B.slice(0, 120)]));
+  const [a, b, c] = Array.from(div.querySelectorAll('blockquote'));
+  for (const q of [a, c]) {
+    expect(q.firstElementChild!.className).toBe('cita-etiqueta');
+    expect(q.firstElementChild!.textContent).toBe('Cita comprobada en el texto oficial');
+  }
+  expect(b.firstElementChild!.textContent).toBe('Cita sin comprobar');
+  expect(a.textContent).toBe(`Cita comprobada en el texto oficial"${A}" — Norma 0, p. 1`);
+  expect(a.querySelectorAll('p')).toHaveLength(2);
+});
+
+it('si queda neutro no escribe ninguna etiqueta', () => {
+  const div = mount();
+  markCitations(div, citas([], 13));
+  expect(div.querySelectorAll('.cita-etiqueta')).toHaveLength(0);
 });
 
 it('quita el emoji inicial del aviso', () => {
@@ -118,5 +138,23 @@ describe('stripDisclaimerQuotes', () => {
   it('sin disclaimer no toca nada', () => {
     const md = [`> ${AVISO}`, '', 'Texto'].join('\n');
     expect(stripDisclaimerQuotes(md, undefined)).toBe(md);
+  });
+});
+
+describe('reportMarkdown', () => {
+  const AVISO = '⚠️ Esta información es orientativa y no constituye asesoramiento legal.'; // taste-skill-ignore: the notice as the API sends it
+  const CUERPO = ['**Sumario**', '', '> "cita" — RGPD, p. 3', '', '## Verificación de citas', 'Se han verificado textualmente 1 de 1 citas.'].join('\n');
+
+  it('pone el aviso delante, una sola vez, aunque el informe lo traiga al principio y al final', () => {
+    const md = [`> ${AVISO}`, '', CUERPO, '', `> ${AVISO}`].join('\n');
+    expect(reportMarkdown(md, AVISO)).toBe(`> ${AVISO}\n\n${CUERPO}\n`);
+  });
+
+  it('añade el aviso si el informe no lo trae (API anterior)', () => {
+    expect(reportMarkdown(CUERPO, AVISO)).toBe(`> ${AVISO}\n\n${CUERPO}\n`);
+  });
+
+  it('sin aviso copia el informe tal cual', () => {
+    expect(reportMarkdown(`\n${CUERPO}\n\n`, undefined)).toBe(`${CUERPO}\n`);
   });
 });
