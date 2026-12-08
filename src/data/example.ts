@@ -13,8 +13,11 @@ export const EJEMPLO: { entrada: Questionnaire; respuesta: RAGResponse; etiqueta
   // answer: the author's own review (legaldev-tfg capitulos/25-apendice-informe.tex,
   // table A.1 of the Anexos) finds errors in it, and the memoir owns up to the
   // high-risk one (06-resultados.tex). No counts here: that review is provisional.
+  // «Cita comprobada» says only what the server checks (legaldev app/citations.py:
+  // normalize, the split at the ellipses, BOUNDARY_TOLERANCE and the retrieved
+  // fragments as the text to look in), which is not a guarantee of a literal quote.
   nota:
-    'Informe real, sin editar. La revisión del autor (Anexos del TFG, tabla A.1; valoración provisional) encuentra errores, entre ellos que clasifica el proyecto como sistema de IA de alto riesgo. «Cita comprobada» garantiza que el texto citado es literal, no que respalde la obligación ni que la norma y la página que le atribuye el modelo sean correctas.',
+    'Informe real, sin editar. La revisión del autor (Anexos del TFG, tabla A.1; valoración provisional) encuentra errores, entre ellos que clasifica el asistente de IA como sistema de IA de alto riesgo. «Cita comprobada» indica que el texto citado se ha encontrado en los fragmentos del texto oficial recuperados para el informe (sin distinguir mayúsculas, comillas, guiones ni espacios; por tramos si lleva puntos suspensivos, y con un margen de hasta el 10 % en los extremos de cada tramo), no que respalde la obligación ni que la norma y la página que le atribuye el modelo sean correctas.',
 };
 
 export interface Obligacion {

@@ -2,6 +2,7 @@ import { render } from '@testing-library/react';
 import { afterEach, vi } from 'vitest';
 import indexHtml from '../index.html?raw';
 import App from './App';
+import { EJEMPLO } from './data/example';
 import { CONTACT_EMAIL } from './data/site';
 
 // C-25 of the legal review (10/10/2026): what the site says about itself must be
@@ -11,7 +12,9 @@ import { CONTACT_EMAIL } from './data/site';
 // 06/11/2026, so it is no longer something still to come. Seven of the 22 are AEPD
 // guides and one is the CCII code, so they are not "22 normas" (C-15). There is no
 // «capítulo 23»: 23-detalle.tex is a file of chapter 11 of the Documentos técnicos,
-// and the Memoria has seven chapters (review of 21/11/2026, W4).
+// and the Memoria has seven chapters (review of 21/11/2026, W4). The citation
+// check guarantees nothing: it looks for the normalized quote, by segments and
+// with a margin, in the retrieved fragments (review of the branch, R2).
 const INEXACTAS = [
   /exactamente/i,
   /te dice qu[eé]/i,
@@ -20,6 +23,7 @@ const INEXACTAS = [
   /demo prevista|pasará a ser un servidor MCP|Pronto, dentro/i,
   /\b22 normas\b/i,
   /capítulo 23/i,
+  /\bgarantiza\b/i,
 ];
 
 afterEach(() => vi.unstubAllGlobals());
@@ -44,6 +48,10 @@ it('el texto visible no repite las afirmaciones inexactas', () => {
   for (const re of INEXACTAS) expect(text).not.toMatch(re);
   expect(text).not.toContain('solo aplica al sector público');
   expect(text).toContain('Los 22 textos que lee');
+});
+
+it('la nota del informe de ejemplo tampoco las repite', () => {
+  for (const re of INEXACTAS) expect(EJEMPLO.nota).not.toMatch(re);
 });
 
 it('remite al diseño de las herramientas MCP por su tabla, no por un capítulo que no existe', () => {

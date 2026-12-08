@@ -115,13 +115,22 @@ it('bajo la etiqueta del ejemplo dice qué es y qué no garantiza la cita compro
   for (const t of [
     /^Informe real, sin editar\./,
     /revisión del autor \(Anexos del TFG, tabla A\.1; valoración provisional\) encuentra errores/,
-    /clasifica el proyecto como sistema de IA de alto riesgo/,
-    /garantiza que el texto citado es literal/,
+    // The summary says it of «la IA generativa que elabora propuestas comerciales», not of the project.
+    /clasifica el asistente de IA como sistema de IA de alto riesgo/,
+    // What the server checks (legaldev app/citations.py): the quote, normalized
+    // and split at its ellipses, against the retrieved fragments, with
+    // BOUNDARY_TOLERANCE at each end of a segment. It does not guarantee a
+    // literal quote (review of the branch, R2).
+    /«Cita comprobada» indica que el texto citado se ha encontrado en los fragmentos del texto oficial recuperados para el informe/,
+    /sin distinguir mayúsculas, comillas, guiones ni espacios/,
+    /por tramos si lleva puntos suspensivos/,
+    /con un margen de hasta el 10 % en los extremos de cada tramo/,
     /no que respalde la obligación/,
     /ni que la norma y la página que le atribuye el modelo sean correctas/,
   ])
     expect(nota.textContent).toMatch(t);
   expect(nota.textContent).not.toMatch(/\d+ de \d+/);
+  expect(nota.textContent).not.toMatch(/garantiza|es literal|clasifica el proyecto/);
 });
 
 it('esa nota es solo del ejemplo: un informe propio no la lleva', () => {
