@@ -17,9 +17,21 @@ export const DOMINIOS_OFICIALES = [
 // against the page: if it stays here, it was relative. `.invalid` never resolves.
 const BASE = new URL('https://legaldev.invalid/');
 
+// A scheme written out, once the URL parser's own cleaning is done: it drops
+// tabs and line breaks anywhere and the leading spaces and control characters.
+const ESQUEMA = /^[a-z][a-z0-9+.-]*:/i;
+
+function conEsquema(value: string): boolean {
+  return ESQUEMA.test(value.replace(/[\t\n\r]/g, '').replace(/^[\u0000- ]+/, ''));
+}
+
+// With its scheme written out, a destination is judged on its own. Against a
+// base, `https:otro.example` and `https:/otro.example` are a relative path only
+// when the base has that same scheme: under this https base they stayed
+// «here», and on a page served over http the browser takes them to «otro».
 function parse(value: string): URL | null {
   try {
-    return new URL(value, BASE);
+    return conEsquema(value) ? new URL(value) : new URL(value, BASE);
   } catch {
     return null;
   }

@@ -269,4 +269,39 @@ describe('destinoPermitido juzga el destino como el oráculo del servidor', () =
   ])('admite %s', (destino) => {
     expect(destinoPermitido(destino)).toBe(true);
   });
+
+  // Review of the branch (R5). With its scheme and no «//», the URL parser takes
+  // the destination for a relative path when the base has that same scheme, and
+  // for another host when it has not: on a page served over http (a local
+  // preview) `https:exfil.example` left the site. Here the page is stricter than
+  // the server's oracle (legaldev tests/_pp18.py, urljoin), which still reads it
+  // as relative.
+  it.each([
+    'https:exfil.example',
+    'https:exfil.example/x?d=DATOS',
+    'https:/exfil.example/',
+    'HTTPS:exfil.example',
+    ' https:exfil.example',
+    '\u0001https:exfil.example',
+    'ht\ttps:exfil.example',
+    'h\nttps:exfil.example',
+    'http:exfil.example',
+  ])('rechaza %j: lleva esquema y se juzga como absoluto', (destino) => {
+    expect(destinoPermitido(destino)).toBe(false);
+  });
+
+  it('con esquema y sin «//», una fuente oficial sigue admitida y lo demás sin esquema sigue siendo relativo', () => {
+    expect(destinoPermitido('https:www.boe.es/x')).toBe(true);
+    expect(destinoPermitido('guia:1.md')).toBe(false);
+    expect(destinoPermitido('./guia:1.md')).toBe(true);
+    expect(destinoPermitido('informe.md?u=https:exfil.example')).toBe(true);
+  });
+
+  it('el enlace con ese destino pierde el href', () => {
+    const div = document.createElement('div');
+    div.innerHTML = renderMarkdown('<a href="https:exfil.example">uno</a> <a href="https:/exfil.example/">dos</a> [tres](https:exfil.example)');
+    expect(div.querySelectorAll('a')).toHaveLength(3);
+    expect(div.querySelector('a[href]')).toBeNull();
+    expect(div.innerHTML).not.toContain('exfil.example');
+  });
 });
