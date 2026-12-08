@@ -2,6 +2,7 @@ import { render } from '@testing-library/react';
 import { afterEach, vi } from 'vitest';
 import indexHtml from '../index.html?raw';
 import App from './App';
+import { CONTACT_EMAIL } from './data/site';
 
 // C-25 of the legal review (10/10/2026): what the site says about itself must be
 // exact. The engine always excludes the ENS, the report orients rather than
@@ -51,4 +52,14 @@ it('remite al diseño de las herramientas MCP por su tabla, no por un capítulo 
   expect(document.body.textContent).toContain(
     'Diseño de las herramientas según el diseño de detalle del TFG (tabla 11.2 de los Documentos técnicos).',
   );
+});
+
+it('la página no publica más dato de contacto que el del aviso de privacidad', () => {
+  vi.stubGlobal('fetch', vi.fn(() => new Promise<Response>(() => {})));
+  render(<App />);
+  const correos = Array.from(document.querySelectorAll('a[href^="mailto:"]')).map((a) => a.getAttribute('href'));
+  expect(correos.length).toBeGreaterThan(0);
+  expect(new Set(correos)).toEqual(new Set([`mailto:${CONTACT_EMAIL}`]));
+  // And none written as plain text either, once the published one is taken out.
+  expect(document.body.textContent!.replaceAll(CONTACT_EMAIL!, '')).not.toMatch(/[\w.+-]+@[\w-]+\.\w+/);
 });

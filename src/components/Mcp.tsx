@@ -1,4 +1,4 @@
-import { REPO } from '../data/site';
+import { CONTACT_EMAIL, REPO } from '../data/site';
 import styles from './Mcp.module.css';
 import Reveal from './Reveal';
 
@@ -25,7 +25,8 @@ const TOOLS = [
   },
 ];
 
-export default function Mcp() {
+// `email` is the contact of the privacy notice (PrivacyNotice.tsx): the same one, never another.
+export default function Mcp({ email = CONTACT_EMAIL }: { email?: string | null }) {
   return (
     <section className={styles.section} aria-labelledby="mcp-title">
       <div className={`wrap ${styles.grid}`}>
@@ -47,6 +48,17 @@ export default function Mcp() {
           <Reveal as="p" delay={0.21} className={styles.access}>
             Para conectarte al servidor publicado hace falta una clave: pídela{' '}
             <a href={`${REPO}/issues`}>abriendo una issue en el repositorio</a>.
+          </Reveal>
+          {/* Review of 21/11/2026, W6: the issue exposes the GitHub user of whoever asks. */}
+          <Reveal as="p" delay={0.28} className={styles.access}>
+            La issue es pública: cualquiera puede ver tu usuario de GitHub y lo que escribas en ella.
+            {email && (
+              <>
+                {' '}
+                Si prefieres que no lo sea, pídela por correo a <a href={`mailto:${email}`}>{email}</a>.
+              </>
+            )}{' '}
+            Qué datos se tratan al darte una clave está en la <a href="#privacidad">información de privacidad</a>.
           </Reveal>
         </div>
 

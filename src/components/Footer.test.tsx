@@ -1,5 +1,5 @@
 import { render, screen, within } from '@testing-library/react';
-import { AUTOR, REPO, TUTOR } from '../data/site';
+import { AUTOR, CONTACT_EMAIL, REPO, TUTOR } from '../data/site';
 import Footer from './Footer';
 import Mcp from './Mcp';
 import PrivacyNotice from './PrivacyNotice';
@@ -22,6 +22,27 @@ describe('MCP', () => {
       'href',
       `${REPO}/issues`,
     );
+  });
+
+  // Review of 21/11/2026, W6: asking in an issue shows the GitHub user to everyone.
+  it('avisa de que la issue es pública y ofrece el contacto del aviso de privacidad', () => {
+    const { container } = render(<Mcp />);
+    expect(screen.getByText(/La issue es pública: cualquiera puede ver tu usuario de GitHub/)).toBeInTheDocument();
+    const correo = screen.getByRole('link', { name: CONTACT_EMAIL! });
+    expect(correo).toHaveAttribute('href', `mailto:${CONTACT_EMAIL}`);
+    expect(screen.getByRole('link', { name: 'información de privacidad' })).toHaveAttribute('href', '#privacidad');
+    // The contact is the one already published in the privacy notice, and no other.
+    render(<PrivacyNotice />);
+    const delAviso = Array.from(document.querySelectorAll('#privacidad a[href^="mailto:"]')).map((a) => a.getAttribute('href'));
+    expect(delAviso).toEqual([`mailto:${CONTACT_EMAIL}`]);
+    expect(Array.from(container.querySelectorAll('a[href^="mailto:"]')).map((a) => a.getAttribute('href'))).toEqual(delAviso);
+  });
+
+  it('sin email publicado, avisa igual y no ofrece otro contacto', () => {
+    const { container } = render(<Mcp email={null} />);
+    expect(screen.getByText(/La issue es pública/)).toBeInTheDocument();
+    expect(container.querySelector('a[href^="mailto:"]')).toBeNull();
+    expect(container.textContent).not.toMatch(/por correo/);
   });
 
   it('presenta cada herramienta con qué hace, sin un bloque de código que se desplace', () => {
@@ -81,6 +102,43 @@ describe('privacidad', () => {
       'comprueba el estado del servidor al cargar la página',
     ])
       expect(notice).toHaveTextContent(t);
+  });
+
+  // Art. 20.1.a RGPD: portability needs consent or a contract as the basis; here it is legitimate interest.
+  it('no anuncia la portabilidad sin más: solo «cuando proceda»', () => {
+    render(<PrivacyNotice />);
+    const derechos = screen.getByText('Derechos').nextElementSibling!;
+    expect(derechos).toHaveTextContent('Acceso, rectificación, supresión, oposición, limitación y, cuando proceda, portabilidad');
+    expect(document.getElementById('privacidad')!.textContent!.match(/portabilidad/g)).toHaveLength(1);
+  });
+
+  it('informa de lo que se trata de quien pide una clave del servidor MCP', () => {
+    render(<PrivacyNotice />);
+    const claves = screen.getByText('Claves del servidor MCP');
+    expect(claves.tagName).toBe('DT');
+    const dd = claves.nextElementSibling!;
+    for (const t of [
+      'tu usuario de GitHub o el dato de contacto con el que la pides',
+      'la clave que te asigna',
+      'aplicar el tope diario de análisis por clave',
+      'poder revocarla',
+      'hasta que se revoque la clave',
+      'solo en la memoria del servidor',
+      'se envía a Groq',
+      'Hugging Face',
+    ])
+      expect(dd).toHaveTextContent(t);
+    // The digest of the key identifies nobody: it is not listed as a datum about the person.
+    expect(dd).not.toHaveTextContent(/SHA-256/);
+    expect(screen.getByText('Finalidad').nextElementSibling).toHaveTextContent('por clave en el servidor MCP');
+    expect(screen.getByText('Datos').nextElementSibling).toHaveTextContent('«Claves del servidor MCP»');
+  });
+
+  it('dice que la comprobación del estado del servidor se repite', () => {
+    render(<PrivacyNotice />);
+    expect(screen.getByText('Finalidad').nextElementSibling).toHaveTextContent(
+      'lo repite durante dos minutos si aún no responde',
+    );
   });
 
   it('publica el email de contacto del autor', () => {
