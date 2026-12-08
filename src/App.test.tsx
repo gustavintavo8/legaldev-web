@@ -31,11 +31,29 @@ it('un análisis con éxito pasa la línea de estado a «Servidor activo» aunqu
 
 it('el informe de ejemplo no dice nada sobre el servidor', async () => {
   const user = userEvent.setup();
-  vi.stubGlobal('fetch', vi.fn(async () => new Response('{}', { status: 503 })));
+  const fetchMock = vi.fn(async () => new Response('{}', { status: 503 }));
+  vi.stubGlobal('fetch', fetchMock);
   render(<App />);
   const estado = () => document.querySelector('#demo [role="status"]')!;
-  await waitFor(() => expect(estado()).toHaveAttribute('data-state', 'offline'));
+  await waitFor(() => expect(fetchMock).toHaveBeenCalled());
   await user.click(screen.getByRole('button', { name: '¿Sin tiempo? Mira un informe real' }));
   await screen.findByRole('article');
-  expect(estado()).toHaveAttribute('data-state', 'offline');
+  // Still asking, so neither «activo» (the example proves nothing) nor «sin conexión».
+  expect(estado()).toHaveAttribute('data-state', 'checking');
+});
+
+// Review of the branch (R6): the status line's button to the example came and
+// went with each try, and took the focus with it when it was unmounted.
+it('mientras vuelve a preguntar por el servidor, la línea de estado no ofrece un botón que luego desaparezca', async () => {
+  const fetchMock = vi.fn(async () => {
+    throw new TypeError('Failed to fetch');
+  });
+  vi.stubGlobal('fetch', fetchMock);
+  render(<App />);
+  const estado = () => document.querySelector('#demo [role="status"]')!;
+  await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+  await Promise.resolve();
+  expect(estado()).toHaveAttribute('data-state', 'checking');
+  expect(estado().querySelector('button')).toBeNull();
+  expect(estado()).toHaveTextContent('Comprobando el servidor…');
 });

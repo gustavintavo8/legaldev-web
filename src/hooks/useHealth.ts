@@ -6,7 +6,8 @@ export type HealthView = Health | { state: 'checking' };
 // After a cold start /health took 21 s (restart) and 52 s (rebuild) to answer
 // (legaldev docs/mcp/latencia), far beyond one 8 s try. While the server is
 // waking or unreachable the page asks again every RETRY_MS, counted from the
-// previous answer, and stops insisting RETRY_WINDOW_MS after it loaded.
+// previous answer, and stops insisting RETRY_WINDOW_MS after it loaded. Only
+// then does it say «sin conexión».
 export const RETRY_MS = 5_000;
 export const RETRY_WINDOW_MS = 120_000;
 
@@ -40,7 +41,11 @@ export function useHealth(): { health: HealthView; confirmOnline: () => void } {
         // Two minutes without an answer: «está arrancando» is no longer something
         // the page can say. It stops asking and offers the example instead.
         if (Date.now() + RETRY_MS > deadline) return apply({ state: 'offline' });
-        apply(h);
+        // While it keeps asking the line only moves forward: «comprobando», then
+        // «arrancando» once a try has timed out. A failed try is not shown as
+        // «sin conexión» yet: that state brings a button into the line, and the
+        // next timed-out try would take it away with the focus on it.
+        if (h.state === 'waking' && s.last.state !== 'waking') apply(h);
         s.timer = window.setTimeout(check, RETRY_MS);
       });
     };

@@ -64,10 +64,51 @@ it('si no se puede contactar, también insiste', async () => {
   const fetchMock = health(down, ok);
   const { result } = renderHook(() => useHealth());
   await advance(0);
-  expect(result.current.health).toEqual({ state: 'offline' });
+  // Not «sin conexión» yet: the page is still asking.
+  expect(result.current.health).toEqual({ state: 'checking' });
   await advance(RETRY_MS);
   expect(fetchMock).toHaveBeenCalledTimes(2);
   expect(result.current.health).toEqual({ state: 'online', chunks: 13756 });
+});
+
+// Review of the branch (R6). «Sin conexión» brings a button into the status
+// line; when a later try timed out the line went back to «arrancando» and the
+// button was unmounted with the focus on it. While the page keeps asking, the
+// line only moves forward: «comprobando», «arrancando» once a try has timed
+// out, and «sin conexión» only when it stops asking.
+it('mientras insiste, el estado no va y viene entre «sin conexión» y «arrancando»', async () => {
+  const fetchMock = health(down, timeout, down, timeout, down);
+  const seen: string[] = [];
+  const { result } = renderHook(() => {
+    const h = useHealth();
+    if (seen.at(-1) !== h.health.state) seen.push(h.health.state);
+    return h;
+  });
+  await advance(0);
+  expect(result.current.health).toEqual({ state: 'checking' });
+  await advance(RETRY_MS);
+  expect(result.current.health).toEqual({ state: 'waking' });
+  await advance(RETRY_MS);
+  // A failed try after a timed-out one: still asking, still «arrancando».
+  expect(fetchMock).toHaveBeenCalledTimes(3);
+  expect(result.current.health).toEqual({ state: 'waking' });
+
+  await advance(RETRY_WINDOW_MS - 2 * RETRY_MS - 1);
+  expect(result.current.health).toEqual({ state: 'waking' });
+  await advance(1);
+  expect(result.current.health).toEqual({ state: 'offline' });
+  expect(seen).toEqual(['checking', 'waking', 'offline']);
+  expect(vi.getTimerCount()).toBe(0);
+});
+
+it('si nunca se puede contactar, dice «comprobando» hasta que deja de insistir', async () => {
+  const fetchMock = health(down);
+  const { result } = renderHook(() => useHealth());
+  await advance(RETRY_WINDOW_MS - 1);
+  expect(result.current.health).toEqual({ state: 'checking' });
+  await advance(1);
+  expect(fetchMock).toHaveBeenCalledTimes(RETRY_WINDOW_MS / RETRY_MS + 1);
+  expect(result.current.health).toEqual({ state: 'offline' });
 });
 
 it('a los dos minutos deja de insistir y ya no dice que está arrancando', async () => {
