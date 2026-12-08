@@ -239,6 +239,8 @@ it('muestra el progreso mientras carga', () => {
 
 describe('copiar el informe', () => {
   const AVISO = EJEMPLO.respuesta.disclaimer!;
+  const AVISO_IA =
+    'Este informe lo ha redactado un modelo de lenguaje (openai/gpt-oss-120b) a partir de fragmentos de textos oficiales recuperados por LegalDev. Las citas se comprueban de forma automática; la interpretación, no.';
 
   it('copia el Markdown que se muestra, con el aviso una sola vez y delante', async () => {
     const user = userEvent.setup();
@@ -249,7 +251,10 @@ describe('copiar el informe', () => {
     await user.click(screen.getByRole('button', { name: 'Copiar informe (Markdown)' }));
     expect(write).toHaveBeenCalledTimes(1);
     const copiado = write.mock.calls[0][0];
-    expect(copiado).toBe(`> ${AVISO}\n\n${EJEMPLO.respuesta.respuesta_completa.trim()}\n`);
+    expect(copiado).toBe(`> ${AVISO}\n>\n> ${AVISO_IA}\n\n${EJEMPLO.respuesta.respuesta_completa.trim()}\n`);
+    // An analysis of one's own is not the example: it does not carry its label or its note.
+    expect(copiado).not.toContain('Informe de ejemplo');
+    expect(copiado).not.toContain('Informe real, sin editar');
     expect(copiado.split('no constituye asesoramiento legal')).toHaveLength(2);
     expect(copiado).toContain('## Verificación de citas');
     expect(await navigator.clipboard.readText()).toBe(copiado);
@@ -260,7 +265,30 @@ describe('copiar el informe', () => {
     const write = vi.spyOn(navigator.clipboard, 'writeText');
     render(<Report state={ok(EJEMPLO.respuesta, true)} />);
     await user.click(screen.getByRole('button', { name: 'Copiar informe (Markdown)' }));
+    expect(write.mock.calls[0][0]).toContain(`\n\n**Sumario ejecutivo**`);
+    expect(write.mock.calls[0][0].startsWith(`> ${AVISO}\n>\n> `)).toBe(true);
+  });
+
+  // Review of the branch (R3): the copy of the example left out the label and
+  // the note that warns of its errors, which the printed page does carry.
+  it('la copia del ejemplo lleva su etiqueta, la nota de sus errores y quién lo ha redactado', async () => {
+    const user = userEvent.setup();
+    const write = vi.spyOn(navigator.clipboard, 'writeText');
+    render(<Report state={ok(EJEMPLO.respuesta, true)} />);
+    await user.click(screen.getByRole('button', { name: 'Copiar informe (Markdown)' }));
+    const copiado = write.mock.calls[0][0];
+    expect(copiado.startsWith(`> ${AVISO}\n>\n> ${EJEMPLO.etiqueta}\n>\n> ${EJEMPLO.nota}\n>\n> ${AVISO_IA}\n\n**Sumario ejecutivo**`)).toBe(true);
+    // The same words the page shows above the report.
+    expect(screen.getByText(AVISO_IA)).toBeInTheDocument();
+  });
+
+  it('sin modelo conocido la copia no dice quién lo ha redactado', async () => {
+    const user = userEvent.setup();
+    const write = vi.spyOn(navigator.clipboard, 'writeText');
+    render(<Report state={ok({ ...EJEMPLO.respuesta, llm_model: undefined })} />);
+    await user.click(screen.getByRole('button', { name: 'Copiar informe (Markdown)' }));
     expect(write.mock.calls[0][0].startsWith(`> ${AVISO}\n\n**Sumario ejecutivo**`)).toBe(true);
+    expect(write.mock.calls[0][0]).not.toContain('modelo de lenguaje');
   });
 
   it('anuncia el resultado en la región viva del informe y lo muestra junto al botón sin repetirlo', async () => {

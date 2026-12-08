@@ -214,4 +214,21 @@ describe('reportMarkdown', () => {
   it('sin aviso copia el informe tal cual', () => {
     expect(reportMarkdown(`\n${CUERPO}\n\n`, undefined)).toBe(`${CUERPO}\n`);
   });
+
+  // Review of the branch (R3): what the page says above the report about what
+  // it is travels with the copy, in the same blockquote as the notice.
+  it('pone las notas de la página tras el aviso, en la misma cita y cada una en su párrafo', () => {
+    const md = [`> ${AVISO}`, '', CUERPO, '', `> ${AVISO}`].join('\n');
+    expect(reportMarkdown(md, AVISO, ['Informe de ejemplo', ' Lo ha redactado un modelo. '])).toBe(
+      `> ${AVISO}\n>\n> Informe de ejemplo\n>\n> Lo ha redactado un modelo.\n\n${CUERPO}\n`,
+    );
+  });
+
+  it('sin aviso, las notas abren la copia', () => {
+    expect(reportMarkdown(CUERPO, undefined, ['Lo ha redactado un modelo.'])).toBe(`> Lo ha redactado un modelo.\n\n${CUERPO}\n`);
+  });
+
+  it('una nota vacía no deja un párrafo vacío', () => {
+    expect(reportMarkdown(CUERPO, AVISO, ['', '  '])).toBe(`> ${AVISO}\n\n${CUERPO}\n`);
+  });
 });

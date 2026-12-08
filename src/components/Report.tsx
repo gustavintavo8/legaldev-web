@@ -172,6 +172,13 @@ function Success({ data, ejemplo, arrival }: { data: RAGResponse; ejemplo: boole
   // One live region for the article: first the arrival, later the result of copying.
   const [copyMessage, setCopyMessage] = useState<string | null>(null);
   const hasText = data.respuesta_completa.trim().length > 0;
+  const avisoIA = model
+    ? `Este informe lo ha redactado un modelo de lenguaje (${model}) a partir de fragmentos de textos oficiales recuperados por LegalDev. Las citas se comprueban de forma automática; la interpretación, no.`
+    : null;
+  // What the header says of the report goes with the copy too: the example
+  // must not travel without the note on its errors, nor any report without
+  // saying a language model wrote it.
+  const notas = [...(ejemplo ? [EJEMPLO.etiqueta, EJEMPLO.nota] : []), ...(avisoIA ? [avisoIA] : [])];
   return (
     <article
       ref={ref}
@@ -216,14 +223,9 @@ function Success({ data, ejemplo, arrival }: { data: RAGResponse; ejemplo: boole
           {corpus && <> · corpus {corpus}</>}
         </p>
 
-        {model && (
-          <p className={styles.aiNotice}>
-            Este informe lo ha redactado un modelo de lenguaje ({model}) a partir de fragmentos de textos oficiales recuperados por
-            LegalDev. Las citas se comprueban de forma automática; la interpretación, no.
-          </p>
-        )}
+        {avisoIA && <p className={styles.aiNotice}>{avisoIA}</p>}
 
-        {hasText && <CopyButton text={reportMarkdown(data.respuesta_completa, disclaimer)} announce={setCopyMessage} />}
+        {hasText && <CopyButton text={reportMarkdown(data.respuesta_completa, disclaimer, notas)} announce={setCopyMessage} />}
       </header>
 
       <div className={styles.content}>

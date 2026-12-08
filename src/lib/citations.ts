@@ -113,14 +113,16 @@ export function stripDisclaimerQuotes(markdown: string, disclaimer: string | und
  * What «Copiar informe (Markdown)» puts on the clipboard: the Markdown the page
  * shows, under the same notice the page shows above it, once. The notice goes
  * as a blockquote, the way the API itself writes it, so the copy never travels
- * without it.
+ * without it. `notas` is what the page says of the report above it (that a
+ * language model wrote it; for the example, its label and the note on its
+ * errors): each one a paragraph of that same blockquote, after the notice.
  */
-export function reportMarkdown(markdown: string, disclaimer: string | undefined): string {
+export function reportMarkdown(markdown: string, disclaimer: string | undefined, notas: readonly string[] = []): string {
   const body = stripDisclaimerQuotes(markdown, disclaimer).trim();
-  const aviso = disclaimer?.trim();
-  return aviso ? `> ${aviso}
-
-${body}
-` : `${body}
-`;
+  const cabecera = [disclaimer ?? '', ...notas]
+    .map((p) => p.trim())
+    .filter((p) => p.length > 0)
+    .map((p) => `> ${p}`)
+    .join('\n>\n');
+  return cabecera ? `${cabecera}\n\n${body}\n` : `${body}\n`;
 }
