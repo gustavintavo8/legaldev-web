@@ -44,21 +44,62 @@ export function destinoPermitido(value: string): boolean {
   return DOMINIOS_OFICIALES.some((d) => url.hostname === d || url.hostname.endsWith(`.${d}`));
 }
 
-// Attributes whose value is a destination, and attributes that load or style
-// something on their own and that a report never needs.
+// Attributes whose value is a destination.
 const DESTINOS = new Set(['href', 'src', 'xlink:href', 'action', 'formaction']);
-const CARGAS = new Set(['style', 'srcset', 'poster', 'background']);
+
+// Closed lists: what marked writes for a report, and nothing else. Any other
+// tag (style, form, input, svg, img, iframe…) is dropped; its text stays where
+// DOMPurify keeps it. `rel` and `target` are not on the list on purpose: only
+// the hook below writes them, so the report can't choose them.
+export const ETIQUETAS = [
+  'h1',
+  'h2',
+  'h3',
+  'h4',
+  'h5',
+  'h6',
+  'p',
+  'ul',
+  'ol',
+  'li',
+  'blockquote',
+  'strong',
+  'em',
+  'del',
+  'code',
+  'pre',
+  'hr',
+  'br',
+  'a',
+  'table',
+  'thead',
+  'tbody',
+  'tr',
+  'th',
+  'td',
+] as const;
+export const ATRIBUTOS = ['href', 'start', 'align'] as const;
 
 // Its own instance, so these hooks don't reach any other use of DOMPurify.
 const purify = DOMPurify(window);
 
 purify.addHook('uponSanitizeAttribute', (_node, data) => {
   const name = data.attrName.toLowerCase();
-  if (CARGAS.has(name) || (DESTINOS.has(name) && !destinoPermitido(data.attrValue))) data.keepAttr = false;
+  // Said twice, here and in the lists: the page's own marks (data-cita,
+  // data-swept, class="cita-nota", ids used as anchors) and inline styles never
+  // come from the report, whatever the configuration below ends up allowing.
+  const marca = name.startsWith('data-') || name === 'class' || name === 'id' || name === 'style';
+  if (marca || (DESTINOS.has(name) && !destinoPermitido(data.attrValue))) {
+    data.keepAttr = false;
+    data.forceKeepAttr = false;
+  }
 });
 
 purify.addHook('afterSanitizeAttributes', (node) => {
-  const href = node.localName === 'a' ? (node.getAttribute('href') ?? node.getAttribute('xlink:href')) : null;
+  if (node.localName !== 'a') return;
+  node.removeAttribute('rel');
+  node.removeAttribute('target');
+  const href = node.getAttribute('href');
   if (href === null) return;
   node.setAttribute('rel', 'noopener noreferrer');
   // An official source opens in a new tab: leaving the page would lose the report.
@@ -68,9 +109,16 @@ purify.addHook('afterSanitizeAttributes', (node) => {
 
 // The report is LLM output that can echo the user's description, so it is
 // sanitized before it reaches innerHTML. The server already escapes links,
-// images and HTML in the model's text (legaldev/app/sanitize.py, RNF-20); the
-// hooks are the second line if something got through: no inline styles, no
-// loaders, and destinations only to the page itself or to official sources.
+// images and HTML in the model's text (legaldev/app/sanitize.py, RNF-20); this
+// is the second line if something got through: only the tags and attributes of
+// a Markdown report, no data-*, class, id or style from the input (so only the
+// page can mark a quote as checked), and destinations only to the page itself
+// or to official sources.
 export function renderMarkdown(md: string): string {
-  return purify.sanitize(marked.parse(md, { async: false }));
+  return purify.sanitize(marked.parse(md, { async: false }), {
+    ALLOWED_TAGS: [...ETIQUETAS],
+    ALLOWED_ATTR: [...ATRIBUTOS],
+    ALLOW_DATA_ATTR: false,
+    ALLOW_ARIA_ATTR: false,
+  });
 }
