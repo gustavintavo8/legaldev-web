@@ -1,5 +1,5 @@
 import { type CSSProperties, useRef } from 'react';
-import { EJEMPLO, OBLIGACION_PORTADA } from '../data/example';
+import { EJEMPLO, OBLIGACION_PORTADA, type Obligacion } from '../data/example';
 import { useSeen } from '../hooks/useSeen';
 import styles from './HowItWorks.module.css';
 import Reveal from './Reveal';
@@ -31,7 +31,8 @@ const ENTRADA = JSON.stringify(EJEMPLO.entrada, null, 2);
 
 const STACK = ['FastAPI', 'ChromaDB', 'LangChain', 'Groq (gpt-oss-120b)', 'sentence-transformers', 'Hugging Face Spaces'];
 
-export default function HowItWorks() {
+/** `obligacion` is null when the example report has no such obligation: the last step keeps only the count. */
+export default function HowItWorks({ obligacion = OBLIGACION_PORTADA }: { obligacion?: Obligacion | null } = {}) {
   const citas = EJEMPLO.respuesta.citas!;
   const rulesRef = useRef<HTMLDivElement>(null);
   const funnelRef = useRef<HTMLOListElement>(null);
@@ -131,16 +132,20 @@ export default function HowItWorks() {
           <Reveal delay={0.14} className={styles.response}>
             <div className={styles.panel} data-ui>
               {/* An obligation of the example report, in the report's own words (data/example.ts). */}
-              <p className={styles.panelTitle}>{OBLIGACION_PORTADA.norma}</p>
-              <blockquote className={styles.quote}>
-                <span className={styles.quoteLabel}>Cita comprobada en el texto oficial</span>
-                <span className={styles.quoteText}>
-                  «{OBLIGACION_PORTADA.cita}» — {OBLIGACION_PORTADA.fuente}
-                </span>
-              </blockquote>
-              <p>
-                <b>Interpretación:</b> {OBLIGACION_PORTADA.interpretacion}
-              </p>
+              {obligacion && (
+                <>
+                  <p className={styles.panelTitle}>{obligacion.norma}</p>
+                  <blockquote className={styles.quote}>
+                    <span className={styles.quoteLabel}>Cita comprobada en el texto oficial</span>
+                    <span className={styles.quoteText}>
+                      «{obligacion.cita}» — {obligacion.fuente}
+                    </span>
+                  </blockquote>
+                  <p>
+                    <b>Interpretación:</b> {obligacion.interpretacion}
+                  </p>
+                </>
+              )}
               <p className={styles.check}>
                 {citas.verificadas} de {citas.total} citas comprobadas en el texto oficial. Las otras{' '}
                 {citas.total - citas.verificadas} se marcan como no comprobadas.

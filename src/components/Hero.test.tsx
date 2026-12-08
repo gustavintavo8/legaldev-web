@@ -40,7 +40,7 @@ it('anota al margen una obligación del informe de ejemplo, con las palabras del
   expect(note).toHaveTextContent('Del informe de ejemplo.');
   // Every line of the note is in the report as it is, so the cover promises nothing the example doesn't show.
   const informe = EJEMPLO.respuesta.respuesta_completa;
-  expect(informe).toContain(`— ${OBLIGACION_PORTADA.fuente}`);
+  expect(informe).toContain(`— ${OBLIGACION_PORTADA!.fuente}`);
   const lineas = [note.querySelector('p:nth-of-type(2)')!, ...note.querySelectorAll('li')].map((el) => el.textContent!);
   expect(lineas).toHaveLength(3);
   for (const linea of lineas) expect(informe).toContain(linea);
@@ -76,4 +76,14 @@ it('la navegación enlaza a las secciones y al repositorio', () => {
   render(<Nav />);
   const hrefs = screen.getAllByRole('link').map((a) => a.getAttribute('href'));
   expect(hrefs).toEqual(expect.arrayContaining(['#como-funciona', '#normas', '#demo', REPO]));
+});
+
+// Review of the branch (R7): the page must come up even if a new example report lacks the quote.
+it('sin esa obligación en el informe de ejemplo, la portada enseña la hoja sin la nota', () => {
+  const { container } = render(<Hero onExample={() => {}} obligacion={null} />);
+  expect(container.querySelector('aside')).toBeNull();
+  expect(container.textContent).not.toContain('Cita comprobada');
+  expect(container.textContent).not.toContain('Del informe de ejemplo.');
+  expect(container.querySelector('mark')!.textContent).toBe(FRASE_CITADA);
+  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Tu código, frente a la ley.');
 });

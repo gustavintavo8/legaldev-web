@@ -1,12 +1,19 @@
 import { useReducedMotion } from 'motion/react';
-import { OBLIGACION_PORTADA } from '../data/example';
+import { OBLIGACION_PORTADA, type Obligacion } from '../data/example';
 import CitedPage from './CitedPage';
 import styles from './Hero.module.css';
 
 // The signature move runs once at load, when the main thread is busiest, so it
 // is plain CSS (Hero.module.css): field 0–0.7 s, sheet from 0.25 s, highlight
 // from 0.75 s, margin note at 1.55 s.
-export default function Hero({ onExample }: { onExample: () => void }) {
+export default function Hero({
+  onExample,
+  obligacion = OBLIGACION_PORTADA,
+}: {
+  onExample: () => void;
+  /** Null when the example report has no such obligation: the sheet goes without its note. */
+  obligacion?: Obligacion | null;
+}) {
   const reduce = useReducedMotion();
   const goToDemo = () =>
     document.getElementById('demo')?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
@@ -37,16 +44,18 @@ export default function Hero({ onExample }: { onExample: () => void }) {
             note={
               // Words of the example report, not of this page: the quote's source as the model
               // wrote it, its reading and what it tells the developer to do (data/example.ts).
-              <aside className={styles.note}>
-                <p className={styles.noteTitle}>Cita comprobada · {OBLIGACION_PORTADA.fuente}</p>
-                <p>{OBLIGACION_PORTADA.interpretacion}</p>
-                <ul>
-                  {OBLIGACION_PORTADA.implementacion.map((paso) => (
-                    <li key={paso}>{paso}</li>
-                  ))}
-                </ul>
-                <p className={styles.noteSource}>Del informe de ejemplo.</p>
-              </aside>
+              obligacion && (
+                <aside className={styles.note}>
+                  <p className={styles.noteTitle}>Cita comprobada · {obligacion.fuente}</p>
+                  <p>{obligacion.interpretacion}</p>
+                  <ul>
+                    {obligacion.implementacion.map((paso) => (
+                      <li key={paso}>{paso}</li>
+                    ))}
+                  </ul>
+                  <p className={styles.noteSource}>Del informe de ejemplo.</p>
+                </aside>
+              )
             }
           />
         </div>

@@ -1,6 +1,6 @@
 import { markCitations } from '../lib/citations';
 import { renderMarkdown } from '../lib/markdown';
-import { EJEMPLO, OBLIGACION_PORTADA, obligacionCon } from './example';
+import { EJEMPLO, OBLIGACION_PORTADA, obligacionCon, obligacionSiExiste } from './example';
 import { NORMAS, TOTAL_FRAGMENTOS } from './normas';
 import { FRASE_CITADA, GUIA_COOKIES_PAGINA } from './guia-cookies';
 
@@ -30,11 +30,11 @@ describe('la página de la portada', () => {
   });
 
   it('la frase citada cierra, literal, una cita del informe de ejemplo', () => {
-    expect(OBLIGACION_PORTADA.cita.endsWith(FRASE_CITADA)).toBe(true);
-    expect(OBLIGACION_PORTADA.fuente).toBe('Guía sobre uso de cookies - AEPD, p. 22');
-    expect(OBLIGACION_PORTADA.norma).toBe('Guía sobre uso de cookies – AEPD');
+    expect(OBLIGACION_PORTADA!.cita.endsWith(FRASE_CITADA)).toBe(true);
+    expect(OBLIGACION_PORTADA!.fuente).toBe('Guía sobre uso de cookies - AEPD, p. 22');
+    expect(OBLIGACION_PORTADA!.norma).toBe('Guía sobre uso de cookies – AEPD');
     // The quote starts in the paragraph before, which the sheet leaves out.
-    expect(OBLIGACION_PORTADA.cita).toMatch(/^suministrarse esta información .* documento\. A fin de mantener/);
+    expect(OBLIGACION_PORTADA!.cita).toMatch(/^suministrarse esta información .* documento\. A fin de mantener/);
   });
 
   it('esa cita es una de las comprobadas, no de las tres que no lo están', () => {
@@ -48,15 +48,29 @@ describe('la página de la portada', () => {
 
   it('la obligación se lee del informe, con sus dos pasos de implementación', () => {
     const informe = EJEMPLO.respuesta.respuesta_completa;
-    expect(informe).toContain(`**Interpretación:** ${OBLIGACION_PORTADA.interpretacion}`);
-    expect(OBLIGACION_PORTADA.implementacion).toHaveLength(2);
-    for (const paso of OBLIGACION_PORTADA.implementacion) expect(informe).toContain(`- ${paso}`);
+    expect(informe).toContain(`**Interpretación:** ${OBLIGACION_PORTADA!.interpretacion}`);
+    expect(OBLIGACION_PORTADA!.implementacion).toHaveLength(2);
+    for (const paso of OBLIGACION_PORTADA!.implementacion) expect(informe).toContain(`- ${paso}`);
   });
 
   it('falla en vez de inventar si el informe no tiene esa cita', () => {
     expect(() => obligacionCon(EJEMPLO.respuesta.respuesta_completa, 'una frase que el informe no cita')).toThrow();
     // Cited, but in the list of unverified quotes at the end: that is not an obligation.
     expect(() => obligacionCon('## Verificación de citas\n- "frase"', 'frase')).toThrow();
+  });
+
+  // Review of the branch (R7). The cover reads the obligation when the module
+  // loads and the deploy runs the build, not these tests: with another example
+  // report that lacks this quote, a throw there left the whole page blank.
+  it('para la portada, un informe sin esa cita deja la obligación en null en vez de lanzar', () => {
+    expect(obligacionSiExiste(EJEMPLO.respuesta.respuesta_completa, 'una frase que el informe no cita')).toBeNull();
+    expect(obligacionSiExiste('', FRASE_CITADA)).toBeNull();
+    expect(obligacionSiExiste(undefined as unknown as string, FRASE_CITADA)).toBeNull();
+  });
+
+  it('el informe de ejemplo publicado sí la tiene', () => {
+    expect(OBLIGACION_PORTADA).not.toBeNull();
+    expect(OBLIGACION_PORTADA).toEqual(obligacionCon(EJEMPLO.respuesta.respuesta_completa, FRASE_CITADA));
   });
 });
 

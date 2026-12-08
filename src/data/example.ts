@@ -54,10 +54,24 @@ export function obligacionCon(markdown: string, frase: string): Obligacion {
   };
 }
 
+/** The same, or null where `obligacionCon` would throw. */
+export function obligacionSiExiste(markdown: string, frase: string): Obligacion | null {
+  try {
+    return obligacionCon(markdown, frase);
+  } catch {
+    return null;
+  }
+}
+
 /**
  * The obligation the cover and «Cómo funciona» show: the cookie policy kept
  * visible and apart (AEPD cookie guide, p. 22). Its quote is one of the
  * verified ones and the author's review rates it correct and backed (C and R
  * in table A.1 of the Anexos, with the provisos the note above tells).
+ *
+ * Null if the example report has no such obligation. This runs when the module
+ * loads and the deploy runs `npm run build`, which does not run the tests: with
+ * another informe-ejemplo.json a throw here would leave the whole page blank.
+ * The cover and «Cómo funciona» then go without it, and data.test.ts fails.
  */
-export const OBLIGACION_PORTADA = obligacionCon(EJEMPLO.respuesta.respuesta_completa, FRASE_CITADA);
+export const OBLIGACION_PORTADA: Obligacion | null = obligacionSiExiste(EJEMPLO.respuesta.respuesta_completa, FRASE_CITADA);

@@ -53,3 +53,13 @@ it('nombra la tecnología en una línea', () => {
   for (const t of ['FastAPI', 'ChromaDB', 'LangChain', 'Groq (gpt-oss-120b)', 'sentence-transformers', 'Hugging Face Spaces'])
     expect(stack).toHaveTextContent(t);
 });
+
+// Review of the branch (R7): the page must come up even if a new example report lacks the quote.
+it('sin esa obligación en el informe de ejemplo, el último paso se queda con el recuento de citas', () => {
+  const { container } = render(<HowItWorks obligacion={null} />);
+  expect(container.querySelector('blockquote')).toBeNull();
+  expect(container.textContent).not.toContain('Interpretación:');
+  expect(container.textContent).not.toContain('Cita comprobada en el texto oficial');
+  expect(screen.getByText(/10 de 13 citas comprobadas en el texto oficial/)).toBeInTheDocument();
+  expect(screen.getByText('Por último, el modelo redacta y se comprueba cada cita.')).toBeInTheDocument();
+});
