@@ -80,6 +80,8 @@ it('la sección MCP da los límites de la 0.5.3 y cómo conectarse', () => {
     'claude mcp add --transport http legaldev https://gustavintavo8-legaldev.hf.space/mcp --header "X-API-Key: TU_CLAVE"',
     'claude mcp add legaldev-local -- uv run --directory "<ruta del repositorio>" python -m app.mcp_stdio',
   ]);
+  // The stdio start (18 to 73 s, legaldev docs/mcp/README.md, «Modo stdio») can pass Claude Code's default wait of 30 s.
+  expect(mcp.textContent).toContain('MCP_TIMEOUT');
   expect(mcp.querySelector('a[href$="/blob/main/docs/mcp/README.md"]')).not.toBeNull();
   // Reachable from the menu and from the footer.
   expect(document.querySelectorAll('nav a[href="#mcp"]')).toHaveLength(2);

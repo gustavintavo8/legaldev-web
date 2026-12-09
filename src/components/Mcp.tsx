@@ -113,6 +113,13 @@ export default function Mcp({ email = CONTACT_EMAIL }: { email?: string | null }
             <pre className={styles.cmd}>
               <code>{CMD_STDIO}</code>
             </pre>
+            {/* «Modo stdio» of the same doc: the first answer took 18 to 73 s on the development laptop, and Claude Code
+                2.1.268 waits MCP_TIMEOUT ms (30 000 if unset); the doc suggests 120000. */}
+            <p className={styles.access}>
+              El arranque por stdio puede tardar más de los 30 s que Claude Code espera por defecto. Si no conecta,
+              sube esa espera con la variable de entorno <code>MCP_TIMEOUT</code>, en milisegundos (por ejemplo,
+              120000).
+            </p>
           </div>
           {/* legaldev 0.5.3: MCP_DAILY_LIMIT=20/day on the Space (since 21/11/2026), only for
               analizar_proyecto, and MCP_TOOLS_RATE_LIMIT=60/minute (default) for every tools/call. */}
