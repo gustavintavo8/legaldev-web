@@ -107,7 +107,7 @@ export default function Mcp({ email = CONTACT_EMAIL }: { email?: string | null }
                 no key, no Origin and no limits. */}
             <p className={styles.access}>
               O en tu máquina, por stdio, sobre una copia del repositorio. Necesita el índice construido (
-              <code>make ingest</code>) y tu propia <code>GROQ_API_KEY</code> en el <code>.env</code>. Así no hacen
+              <code>make ingest</code>) y tu propia <code>GROQ_API_KEY</code> en el <code>.env</code>. Así no hace
               falta clave ni hay límites.
             </p>
             <pre className={styles.cmd}>
