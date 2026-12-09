@@ -44,7 +44,8 @@ it('el favicon es un SVG propio, sin estilos ni scripts, que la CSP deja cargar'
   expect(svg).not.toMatch(/<(script|style|image|use)\b|href=|on\w+=/i);
   // Same origin: img-src 'self' covers it.
   expect(directives(headers['Content-Security-Policy'])['img-src']).toContain("'self'");
-  expect(readFileSync('public/robots.txt', 'utf8')).toBe('User-agent: *\nAllow: /\n');
+  // core.autocrlf may check it out with CRLF on Windows.
+  expect(readFileSync('public/robots.txt', 'utf8').replace(/\r\n/g, '\n')).toBe('User-agent: *\nAllow: /\n');
 });
 
 it('la CSP solo carga de la propia web y solo conecta con ella y con la API', () => {
