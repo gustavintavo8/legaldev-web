@@ -183,6 +183,7 @@ function Success({ data, ejemplo, arrival }: { data: RAGResponse; ejemplo: boole
     <article
       ref={ref}
       tabIndex={-1}
+      aria-label="Informe"
       className={styles.article}
       data-ui
       data-ai-generated="true"

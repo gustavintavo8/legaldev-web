@@ -1,5 +1,5 @@
 import DOMPurify from 'dompurify';
-import { marked } from 'marked';
+import { Marked } from 'marked';
 
 // Official sources of the corpus (legaldev/docs/CORPUS_SOURCES.md), with their
 // subdomains. The same list the server's PP-18 oracle judges links with
@@ -64,7 +64,6 @@ const DESTINOS = new Set(['href', 'src', 'xlink:href', 'action', 'formaction']);
 // DOMPurify keeps it. `rel` and `target` are not on the list on purpose: only
 // the hook below writes them, so the report can't choose them.
 export const ETIQUETAS = [
-  'h1',
   'h2',
   'h3',
   'h4',
@@ -91,6 +90,19 @@ export const ETIQUETAS = [
   'td',
 ] as const;
 export const ATRIBUTOS = ['href', 'start', 'align'] as const;
+
+// The page's only h1 is the hero's. Each heading of the report goes one level
+// down («#» is an h2, «######» stays h6), and an h1 written as raw HTML is not
+// on the list above: it loses its tag and keeps its text. Its own instance, so
+// the renderer doesn't reach any other use of marked.
+const marked = new Marked({
+  renderer: {
+    heading({ tokens, depth }) {
+      const level = Math.min(depth + 1, 6);
+      return `<h${level}>${this.parser.parseInline(tokens)}</h${level}>\n`;
+    },
+  },
+});
 
 // Its own instance, so these hooks don't reach any other use of DOMPurify.
 const purify = DOMPurify(window);

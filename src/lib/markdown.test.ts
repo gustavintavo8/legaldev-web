@@ -13,6 +13,16 @@ it('elimina manejadores de eventos', () => {
   expect(renderMarkdown('<img src=x onerror=alert(1)>')).not.toContain('onerror');
 });
 
+// The page's only h1 is the hero's (review of 21/11/2026, accessibility).
+it('baja un nivel los títulos del informe y no deja ningún h1', () => {
+  const html = renderMarkdown('# Uno\n\n## Dos *con énfasis*\n\n###### Seis\n\n<h1>crudo</h1>');
+  expect(html).toContain('<h2>Uno</h2>');
+  expect(html).toContain('<h3>Dos <em>con énfasis</em></h3>');
+  expect(html).toContain('<h6>Seis</h6>');
+  expect(html).not.toContain('<h1');
+  expect(html).toContain('crudo');
+});
+
 it('convierte las citas en blockquote', () => {
   expect(renderMarkdown('> "cita" — RGPD, p. 6')).toContain('<blockquote>');
 });
@@ -202,9 +212,10 @@ describe('lista cerrada de etiquetas y atributos', () => {
       '[BOE](https://www.boe.es/)',
     ].join('\n');
     const div = html(md);
-    for (const tag of ['h1', 'h2', 'h3', 'h4', 'p', 'strong', 'em', 'del', 'code', 'br', 'ul', 'ol', 'li', 'blockquote', 'pre', 'hr', 'table', 'thead', 'tbody', 'tr', 'th', 'td', 'a']) {
+    for (const tag of ['h2', 'h3', 'h4', 'h5', 'p', 'strong', 'em', 'del', 'code', 'br', 'ul', 'ol', 'li', 'blockquote', 'pre', 'hr', 'table', 'thead', 'tbody', 'tr', 'th', 'td', 'a']) {
       expect(div.querySelector(tag), tag).not.toBeNull();
     }
+    expect(div.querySelector('h1')).toBeNull();
     expect(div.querySelector('ol')).toHaveAttribute('start', '3');
     expect(div.querySelector('th')).toHaveAttribute('align', 'left');
     expect(div.querySelector('td + td')).toHaveAttribute('align', 'right');

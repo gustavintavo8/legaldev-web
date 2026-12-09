@@ -22,8 +22,11 @@ export default function App() {
 
   return (
     <>
+      <a href="#contenido" className="skip-link">
+        Saltar al contenido
+      </a>
       <Nav />
-      <main id="contenido">
+      <main id="contenido" tabIndex={-1}>
         <Hero onExample={analysis.loadExample} />
         <Demo analysis={analysis} health={health} />
         <Report state={analysis.state} onExample={analysis.loadExample} />
