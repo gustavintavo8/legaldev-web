@@ -11,7 +11,7 @@ npm ci          # instala las dependencias de package-lock.json
 npm run dev     # servidor de desarrollo de Vite
 npm test        # pruebas con Vitest y jsdom
 npm run build   # comprueba los tipos (tsc --noEmit) y genera dist/
-npm run preview # sirve dist/ en el puerto 4173 con las cabeceras de vercel.json
+npm run preview # sirve dist/ en el puerto 4173 con las cabeceras de seguridad de vercel.json
 ```
 
 Las pruebas no llaman al servidor: simulan `fetch`.
@@ -29,7 +29,7 @@ Las pruebas no llaman al servidor: simulan `fetch`.
 
 Para saber qué cita del informe es cada una de las no verificadas, la página normaliza el texto igual que el servidor. `normalize` de `src/lib/citations.ts` copia a mano `_STRIP_RE` y `normalize` de `app/citations.py` del servidor. Aplica NFKC, quita comillas, guiones, espacios, caracteres invisibles, `|` y la barra invertida del saneado, y pasa a minúsculas.
 
-Hay dos diferencias. El servidor usa `casefold()` y la web `toLocaleLowerCase('es')`. Dan distinto en pocos casos, como la «ß», que `casefold()` convierte en «ss». Además, ninguna prueba compara las dos funciones: las de `src/lib/citations.test.ts` fijan el comportamiento del servidor con ejemplos. Si cambia `_STRIP_RE` en el servidor, hay que cambiar `STRIP_RE` aquí. Lo mismo pasa con la lista de dominios oficiales de `src/lib/markdown.ts`, que es la de `tests/_pp18.py` del servidor.
+El servidor usa `casefold()` y la web `toLocaleLowerCase('es')`, así que dan distinto en pocos casos, como la «ß», que `casefold()` convierte en «ss». Ninguna prueba compara las dos funciones: las de `src/lib/citations.test.ts` fijan el comportamiento del servidor con ejemplos. Si cambia `_STRIP_RE` en el servidor, hay que cambiar `STRIP_RE` aquí. Lo mismo pasa con la lista de dominios oficiales de `src/lib/markdown.ts`, que es la de `tests/_pp18.py` del servidor.
 
 ## Cabeceras y CSP
 
