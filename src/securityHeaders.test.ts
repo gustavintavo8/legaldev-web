@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import indexHtml from '../index.html?raw';
 import vercel from '../vercel.json';
 import { API_BASE } from './lib/api';
@@ -5,9 +6,13 @@ import { API_BASE } from './lib/api';
 // Hardening asked for by the server's README (legaldev 0.5.1, «Salida segura»):
 // even if something got into the report, the page loads nothing from elsewhere
 // and talks only to itself and to the API.
-const headers: Record<string, string> = Object.fromEntries(
-  vercel.headers.flatMap((rule) => rule.headers.map(({ key, value }) => [key, value])),
-);
+const rule = (source: string): Record<string, string> =>
+  Object.fromEntries(
+    vercel.headers
+      .filter((r) => r.source === source)
+      .flatMap((r) => r.headers.map(({ key, value }) => [key, value])),
+  );
+const headers = rule('/(.*)');
 
 function directives(csp: string): Record<string, string[]> {
   return Object.fromEntries(
@@ -19,8 +24,27 @@ function directives(csp: string): Record<string, string[]> {
   );
 }
 
-it('las cabeceras valen para todas las rutas', () => {
-  expect(vercel.headers.map((rule) => rule.source)).toEqual(['/(.*)']);
+it('las cabeceras de seguridad valen para todas las rutas, y la caché larga solo para /assets/', () => {
+  expect(vercel.headers.map((r) => r.source)).toEqual(['/(.*)', '/assets/(.*)']);
+  expect(headers['Cache-Control']).toBeUndefined();
+  // Vite puts a hash of the content in every file name under /assets/: a new build is a new name.
+  expect(rule('/assets/(.*)')).toEqual({ 'Cache-Control': 'public, max-age=31536000, immutable' });
+});
+
+it('no reescribe las rutas a index.html: la página no tiene rutas propias y una que no existe da 404', () => {
+  expect(Object.keys(vercel)).not.toContain('rewrites');
+  expect(Object.keys(vercel)).not.toContain('routes');
+});
+
+it('el favicon es un SVG propio, sin estilos ni scripts, que la CSP deja cargar', () => {
+  const doc = new DOMParser().parseFromString(indexHtml, 'text/html');
+  expect(doc.querySelector('link[rel="icon"]')?.getAttribute('href')).toBe('/favicon.svg');
+  const svg = readFileSync('public/favicon.svg', 'utf8');
+  expect(svg).toMatch(/^<svg xmlns="http:\/\/www.w3.org\/2000\/svg"/);
+  expect(svg).not.toMatch(/<(script|style|image|use)\b|href=|on\w+=/i);
+  // Same origin: img-src 'self' covers it.
+  expect(directives(headers['Content-Security-Policy'])['img-src']).toContain("'self'");
+  expect(readFileSync('public/robots.txt', 'utf8')).toBe('User-agent: *\nAllow: /\n');
 });
 
 it('la CSP solo carga de la propia web y solo conecta con ella y con la API', () => {
