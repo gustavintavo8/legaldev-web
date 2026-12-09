@@ -62,6 +62,9 @@ export async function analyze(q: Questionnaire, signal?: AbortSignal): Promise<R
   return res.json();
 }
 
+// The server's detail for RetrievalTimeoutError, word for word (legaldev app/rag.py).
+const RETRIEVAL_TIMEOUT = 'Retrieval timed out. Please try again.';
+
 export function errorMessage(e: unknown): string {
   if (e instanceof ApiError) {
     switch (e.status) {
@@ -71,8 +74,12 @@ export function errorMessage(e: unknown): string {
         return 'Algún dato del formulario no es válido. Revísalo y vuelve a intentarlo.';
       case 429:
         return 'Demasiadas consultas: espera un minuto y vuelve a intentarlo.';
+      // /v1/analyze answers 503 when both models fail (LLMUnavailableError) or the
+      // search times out (RetrievalTimeoutError), each with its own detail
+      // (legaldev app/rag.py). The models run on a shared free quota.
       case 503:
-        return 'El servicio no está disponible ahora mismo. Inténtalo en unos minutos.';
+        if (e.detail === RETRIEVAL_TIMEOUT) return 'La búsqueda en los textos ha tardado demasiado. Inténtalo de nuevo.';
+        return 'El modelo no está disponible ahora mismo. La demo usa una cuota gratuita compartida. Espera un minuto o mira el informe de ejemplo.';
       default:
         return `Error inesperado (HTTP ${e.status}).`;
     }

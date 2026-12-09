@@ -83,8 +83,18 @@ describe('errorMessage', () => {
   it('429', () => {
     expect(errorMessage(new ApiError(429))).toBe('Demasiadas consultas: espera un minuto y vuelve a intentarlo.');
   });
-  it('503', () => {
-    expect(errorMessage(new ApiError(503))).toBe('El servicio no está disponible ahora mismo. Inténtalo en unos minutos.');
+  it('503 del modelo', () => {
+    const msg =
+      'El modelo no está disponible ahora mismo. La demo usa una cuota gratuita compartida. Espera un minuto o mira el informe de ejemplo.';
+    expect(errorMessage(new ApiError(503))).toBe(msg);
+    expect(errorMessage(new ApiError(503, 'LLM service unavailable. Please try again later.'))).toBe(msg);
+    // Neither a single provider nor quota figures: they change and are not the page's to promise.
+    expect(msg).not.toMatch(/groq|\d/i);
+  });
+  it('503 de la búsqueda', () => {
+    expect(errorMessage(new ApiError(503, 'Retrieval timed out. Please try again.'))).toBe(
+      'La búsqueda en los textos ha tardado demasiado. Inténtalo de nuevo.',
+    );
   });
   it('fallo de red', () => {
     expect(errorMessage(new TypeError('Failed to fetch'))).toBe(
