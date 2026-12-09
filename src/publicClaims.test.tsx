@@ -62,6 +62,29 @@ it('remite al diseño de las herramientas MCP por su tabla, no por un capítulo 
   );
 });
 
+// legaldev 0.5.3 (docs/mcp/README.md, «Tope diario por clave» and «Cupo de todas las
+// herramientas»): MCP_DAILY_LIMIT=20/day on the Space, only for analizar_proyecto, and
+// MCP_TOOLS_RATE_LIMIT=60/minute for every tools/call. The daily cap was 200 until 21/11/2026.
+it('la sección MCP da los límites de la 0.5.3 y cómo conectarse', () => {
+  vi.stubGlobal('fetch', vi.fn(() => new Promise<Response>(() => {})));
+  render(<App />);
+  const mcp = document.getElementById('mcp')!;
+  const limites = Array.from(mcp.querySelectorAll('[aria-label="Límites por clave"] li')).map((li) => li.textContent);
+  expect(limites).toEqual([
+    '20 análisis al día por clave. Solo cuenta analizar_proyecto, también cuando la respuesta sale de la caché.',
+    '60 llamadas por minuto y clave, entre las tres herramientas.',
+  ]);
+  expect(mcp.textContent).not.toMatch(/\b200 (análisis|llamadas)\b/);
+  const ordenes = Array.from(mcp.querySelectorAll('pre')).map((p) => p.textContent);
+  expect(ordenes).toEqual([
+    'claude mcp add --transport http legaldev https://gustavintavo8-legaldev.hf.space/mcp --header "X-API-Key: TU_CLAVE"',
+    'claude mcp add legaldev-local -- uv run --directory "<ruta del repositorio>" python -m app.mcp_stdio',
+  ]);
+  expect(mcp.querySelector('a[href$="/blob/main/docs/mcp/README.md"]')).not.toBeNull();
+  // Reachable from the menu and from the footer.
+  expect(document.querySelectorAll('nav a[href="#mcp"]')).toHaveLength(2);
+});
+
 it('la página no publica más dato de contacto que el del aviso de privacidad', () => {
   vi.stubGlobal('fetch', vi.fn(() => new Promise<Response>(() => {})));
   render(<App />);

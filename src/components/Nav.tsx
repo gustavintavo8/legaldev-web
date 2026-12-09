@@ -18,6 +18,9 @@ export default function Nav() {
           <a href="#demo">Probar</a>
         </li>
         <li>
+          <a href="#mcp">MCP</a>
+        </li>
+        <li>
           <a href={REPO} target="_blank" rel="noopener">
             GitHub
           </a>

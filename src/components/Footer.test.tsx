@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { render, screen, within } from '@testing-library/react';
 import { AUTOR, CONTACT_EMAIL, REPO, TUTOR } from '../data/site';
 import Footer from './Footer';
@@ -47,8 +48,13 @@ describe('MCP', () => {
 
   it('presenta cada herramienta con qué hace, sin un bloque de código que se desplace', () => {
     const { container } = render(<Mcp />);
-    expect(container.querySelector('pre')).toBeNull();
     const tools = screen.getByRole('list', { name: 'Herramientas MCP' });
+    expect(tools.querySelector('pre')).toBeNull();
+    // The only blocks are the two orders to connect, and they wrap instead of scrolling.
+    expect(container.querySelectorAll('pre')).toHaveLength(2);
+    const cmd = readFileSync('src/components/Mcp.module.css', 'utf8').match(/\.cmd \{[^}]*\}/)![0];
+    expect(cmd).toContain('white-space: pre-wrap');
+    expect(cmd).toContain('overflow-wrap: anywhere');
     const items = within(tools).getAllByRole('listitem');
     expect(items.map((li) => li.querySelector('code')?.textContent)).toEqual([
       'analizar_proyecto',

@@ -50,6 +50,9 @@ export default function Footer() {
               <a href="#demo">Probar</a>
             </li>
             <li>
+              <a href="#mcp">Servidor MCP</a>
+            </li>
+            <li>
               <a href="#privacidad">Privacidad</a>
             </li>
           </ul>
